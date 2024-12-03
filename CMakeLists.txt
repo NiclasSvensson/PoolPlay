@@ -6,6 +6,7 @@ FILE(
   GLOB
   SOURCES
   "src/main.cpp"
+  "src/filereader.cpp"
 )
 
 # Compile executable
