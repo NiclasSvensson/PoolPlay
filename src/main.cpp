@@ -3,7 +3,7 @@
 #include "filereader.hpp"
 
 int main() {
-    std::cout << "PoolPLay starts..." << std::endl;
+    std::cout << "PoolPlay starts..." << std::endl;
     FileReader fr("../input/input.txt");
     fr.parseFile();
     return 0;

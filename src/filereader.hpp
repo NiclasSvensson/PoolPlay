@@ -4,7 +4,6 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-#include <vector>
 #include <regex>
 
 using namespace std;
@@ -16,6 +15,7 @@ class FileReader {
     public:
         FileReader(string inputPath);
         void parseFile();
+        void parseRegex(string regex, vector<string>& output);
 };
 
 #endif
