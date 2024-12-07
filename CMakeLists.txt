@@ -7,6 +7,7 @@ FILE(
   SOURCES
   "src/main.cpp"
   "src/filereader.cpp"
+  "src/matrix.cpp"
 )
 
 # Compile executable

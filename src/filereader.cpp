@@ -9,22 +9,14 @@ FileReader::FileReader(string inputPath) {
 }
 
 // Parse file, convert all numbers to double
-void FileReader::parseFile() {
-    vector<string> games;
-    parseRegex(R"((.+?)\s-\s(.+))", games);
-    for (auto e: games) {
-        cout << e << endl;
-    }
-    vector<string> percent;
-    parseRegex(R"(((\d+))%)", percent);
-    for (auto p: percent) {
-        cout << p << endl;
-    }
-    vector<string> odds;
-    parseRegex(R"(\d+,\d+)", odds);
-    for (auto o: odds) {
-        cout << o << endl;
-    }
+void FileReader::parseFile(Matrix& peoplePercents, Matrix& bettingOdds) {
+    vector<string> games, percents, odds;
+    parseRegex(REGEX_GAMES, games);
+    parseRegex(REGEX_PERCENTS, percents);
+    parseRegex(REGEX_ODDS, odds);
+
+    peoplePercents.load(games.size(), percents.size() / games.size(), percents, PERCENTS);
+    bettingOdds.load(games.size(), odds.size() / games.size(), odds, DECIMAL);
 }
 
 // Matches regular expression and outputs all matches in vector
@@ -35,7 +27,5 @@ void FileReader::parseRegex(string ex, vector<string>& output) {
     for (std::sregex_iterator i = begin; i != end; ++i) {
         smatch match = *i;
         output.push_back(match.str());
-        //replace(match_str.begin(), match_str.end(), ',', '.');
-        //double num = std::stod(match_str);
     }
 }
