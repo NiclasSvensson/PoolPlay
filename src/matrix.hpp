@@ -17,8 +17,13 @@ class Matrix {
         int rows, cols;
     public:
         Matrix();
+        Matrix(int r, int c);
         double get(int x, int y);
+        void set(int x, int y, double val);
+        int getRows();
+        int getCols();
         void load(int r, int c, vector<string>& data, InputType iT);
+        void normalize();
         void print();
 };
 

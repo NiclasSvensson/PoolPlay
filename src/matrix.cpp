@@ -1,13 +1,33 @@
 #include "matrix.hpp"
 
 // Constructor
-Matrix::Matrix() {
-    matrix = vector<double>(0, 0);
+Matrix::Matrix() : rows(0), cols(0) {
+    matrix = vector<double>(0);
+}
+
+// Constructor
+Matrix::Matrix(int rows, int cols) : rows(rows), cols(cols) {
+    matrix = vector<double>(rows*cols, 0);
 }
 
 // Getter
 double Matrix::get(int x, int y){
     return matrix[y*cols + x];
+}
+
+// Setter
+void Matrix::set(int x, int y, double val){
+    matrix[y*cols + x] = val;
+}
+
+// Get the number of rows
+int Matrix::getRows() {
+    return rows;
+}
+
+// Get the number of columns
+int Matrix::getCols() {
+    return cols;
 }
 
 // Load the content of data into matrix
@@ -24,12 +44,25 @@ void Matrix::load(int r, int c, vector<string>& data, InputType iT) {
     }
 }
 
+// Normalizes matrix to propabilities
+void Matrix::normalize() {
+    for (int y = 0; y < rows; ++y) {
+        double sum = 0;
+        for (int x = 0; x < cols; ++x) {
+            sum += get(x, y);
+        }
+        for (int x = 0; x < cols; ++x) {
+            set(x, y, get(x, y) / sum);
+        }
+    }
+}
+
 // Write matrix to terminal prompt
 void Matrix::print() {
     for (int y = 0; y < rows; ++y) {
         for (int x = 0; x < cols; ++x) {
-            std::cout << std::setw(6) << std::fixed << std::setprecision(2) << get(x, y) << " ";
+            cout << setw(6) << fixed << setprecision(2) << get(x, y) << " ";
         }
-        std::cout << std::endl;
+        cout << endl;
     }
 }

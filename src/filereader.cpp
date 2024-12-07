@@ -24,7 +24,7 @@ void FileReader::parseRegex(string ex, vector<string>& output) {
     regex rex(ex);
     auto begin = sregex_iterator(content.begin(), content.end(), rex);
     auto end = sregex_iterator();
-    for (std::sregex_iterator i = begin; i != end; ++i) {
+    for (sregex_iterator i = begin; i != end; ++i) {
         smatch match = *i;
         output.push_back(match.str());
     }
