@@ -7,7 +7,7 @@ Matrix::Matrix() : rows(0), cols(0) {
 
 // Constructor
 Matrix::Matrix(int rows, int cols) : rows(rows), cols(cols) {
-    matrix = vector<double>(rows*cols, 0);
+    matrix = vector<double>(rows*cols, 0.0);
 }
 
 // Getter
@@ -40,7 +40,7 @@ void Matrix::load(int r, int c, vector<string>& data, InputType iT) {
         } else if (iT == DECIMAL) {
             replace(data[i].begin(), data[i].end(), ',', '.');
         }
-        matrix[i] = std::stod(data[i]);
+        matrix[i] = stod(data[i]);
     }
 }
 
@@ -55,6 +55,19 @@ void Matrix::normalize() {
             set(x, y, get(x, y) / sum);
         }
     }
+}
+
+// Calculate probability
+double Matrix::calculateProbability(Matrix probabilities) {
+    double rowProbability = 1.0;
+    for (int y = 0; y < rows; ++y) {
+        double gameProbability = 0.0;
+        for (int x = 0; x < cols; ++x) {
+            gameProbability += get(x, y) * probabilities.get(x, y);
+        }
+        rowProbability *= gameProbability;
+    }
+    return rowProbability;
 }
 
 // Write matrix to terminal prompt

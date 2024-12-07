@@ -4,14 +4,27 @@
 using namespace std;
 
 const string INPUT_PATH = "../input/input.txt";
+const string OUTPUT_PATH = "../output/output.txt";
 
 const string REGEX_GAMES = R"((.+?)\s-\s(.+))";
 const string REGEX_PERCENTS = R"(((\d+))%)";
 const string REGEX_ODDS = R"(\d+,\d+)";
 
+const string SIGNS = "1X2";
+
 enum InputType {
   PERCENTS,
   DECIMAL
 };
+
+struct RowProperties {
+    string row;
+    double probability;
+    double payout;
+    double expectedValue;
+    double numberWinners;
+};
+
+const double ROWS_PLAYED = 8000000;
 
 #endif

@@ -6,14 +6,15 @@
 
 using namespace std;
 
-void getPermutations(Matrix& row, Matrix& peoplePercents, Matrix& bettingOdds, int rowIndex) {
+void getPermutations(Matrix& row, Matrix& peoplePercents, Matrix& bettingOdds, int rowIndex, string str = "E") {
     if (rowIndex > row.getRows() - 1) {
-        //row.print();
-        //cout << "---------------" << endl;
+        double probOdds = row.calculateProbability(bettingOdds);
+        double probPeople = row.calculateProbability(peoplePercents);
+        RowProperties rp = {str, probOdds, 0.7 / probPeople, 0.7 / probPeople * probOdds, ROWS_PLAYED*probPeople };
     } else {
         for (int c = 0; c < row.getCols(); ++c) {
             row.set(c, rowIndex, 1.0);
-            getPermutations(row, peoplePercents, bettingOdds, rowIndex + 1);
+            getPermutations(row, peoplePercents, bettingOdds, rowIndex + 1, str + "," + SIGNS[c]);
             row.set(c, rowIndex, 0.0);
         }
     }

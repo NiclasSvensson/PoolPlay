@@ -24,6 +24,7 @@ class Matrix {
         int getCols();
         void load(int r, int c, vector<string>& data, InputType iT);
         void normalize();
+        double calculateProbability(Matrix probabilities);
         void print();
 };
 
