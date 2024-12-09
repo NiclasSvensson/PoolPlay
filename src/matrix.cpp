@@ -11,12 +11,12 @@ Matrix::Matrix(int rows, int cols) : rows(rows), cols(cols) {
 }
 
 // Getter
-double Matrix::get(int x, int y){
+double Matrix::get(int x, int y) {
     return matrix[y*cols + x];
 }
 
 // Setter
-void Matrix::set(int x, int y, double val){
+void Matrix::set(int x, int y, double val) {
     matrix[y*cols + x] = val;
 }
 

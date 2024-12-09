@@ -8,6 +8,7 @@ FILE(
   "src/main.cpp"
   "src/filereader.cpp"
   "src/matrix.cpp"
+  "src/filewriter.cpp"
 )
 
 # Compile executable

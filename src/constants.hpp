@@ -12,6 +12,8 @@ const string REGEX_ODDS = R"(\d+,\d+)";
 
 const string SIGNS = "1X2";
 
+const int ROWS_TO_PLAY = 100;
+
 enum InputType {
   PERCENTS,
   DECIMAL
@@ -23,6 +25,12 @@ struct RowProperties {
     double payout;
     double expectedValue;
     double numberWinners;
+};
+
+struct CompareRows {
+    bool operator()(const RowProperties& rp1, const RowProperties& rp2) {
+        return rp1.probability < rp2.probability;
+    }
 };
 
 const double ROWS_PLAYED = 8000000;
