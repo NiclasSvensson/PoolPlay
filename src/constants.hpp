@@ -13,6 +13,9 @@ const string REGEX_ODDS = R"(\d+,\d+)";
 const string SIGNS = "1X2";
 
 const int ROWS_TO_PLAY = 100;
+const int PARALLEL_LEVEL = 4;
+
+const double ROWS_PLAYED = 8000000;
 
 enum InputType {
   PERCENTS,
@@ -32,7 +35,5 @@ struct CompareRows {
         return rp1.probability < rp2.probability;
     }
 };
-
-const double ROWS_PLAYED = 8000000;
 
 #endif

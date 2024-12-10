@@ -11,15 +11,15 @@
 
 using namespace std;
 
-priority_queue<RowProperties, vector<RowProperties>, CompareRows> pq;
+priority_queue<RowProperties, vector<RowProperties>, CompareRows> gpq;
 std::mutex pqMutex;
 
 void getPermutations(
     Matrix& row,
-    Matrix& peoplePercents,
-    Matrix& bettingOdds,
+    const Matrix& peoplePercents,
+    const Matrix& bettingOdds,
     int rowIndex,
-    bool parallel,
+    priority_queue<RowProperties, vector<RowProperties>, CompareRows>& pq,
     string str = "E"
 )
 {
@@ -27,24 +27,14 @@ void getPermutations(
         double probOdds = row.calculateProbability(bettingOdds);
         double probPeople = row.calculateProbability(peoplePercents);
         RowProperties rp = {str, probOdds, 0.7 / probPeople, 0.7 / probPeople * probOdds, ROWS_PLAYED*probPeople};
-        if (parallel) {
-            {
-                lock_guard<mutex> lock(pqMutex); // Lock the mutex
-                pq.push(rp);
-                if (pq.size() > ROWS_TO_PLAY) {
-                    pq.pop();
-                }
-            }
-        } else {
-            pq.push(rp);
-            if (pq.size() > ROWS_TO_PLAY) {
-                pq.pop();
-            }
+        pq.push(rp);
+        if (pq.size() > ROWS_TO_PLAY) {
+            pq.pop();
         }
     } else {
         for (int c = 0; c < row.getCols(); ++c) {
             row.set(c, rowIndex, 1.0);
-            getPermutations(row, peoplePercents, bettingOdds, rowIndex + 1, parallel, str + "," + SIGNS[c]);
+            getPermutations(row, peoplePercents, bettingOdds, rowIndex + 1, pq, str + "," + SIGNS[c]);
             row.set(c, rowIndex, 0.0);
         }
     }
@@ -55,7 +45,6 @@ void getPermutationsConcurrent(
     Matrix peoplePercents,
     Matrix bettingOdds,
     int rowIndex,
-    bool parallel,
     string str = "E"
 )
 {
@@ -63,17 +52,28 @@ void getPermutationsConcurrent(
         vector<thread> childThreads;
         for (int c = 0; c < row.getCols(); ++c) {
             row.set(c, rowIndex, 1.0);
-            childThreads.emplace_back(getPermutationsConcurrent, row, peoplePercents, bettingOdds, rowIndex + 1, parallel, str + "," + SIGNS[c]);
+            childThreads.emplace_back(getPermutationsConcurrent, row, peoplePercents, bettingOdds, rowIndex + 1, str + "," + SIGNS[c]);
             row.set(c, rowIndex, 0.0);
         }
         for (auto& child: childThreads) {
             child.join();
         }
     } else {
+        priority_queue<RowProperties, vector<RowProperties>, CompareRows> lpq;
         for (int c = 0; c < row.getCols(); ++c) {
             row.set(c, rowIndex, 1.0);
-            getPermutations(row, peoplePercents, bettingOdds, rowIndex + 1, parallel, str + "," + SIGNS[c]);
+            getPermutations(row, peoplePercents, bettingOdds, rowIndex + 1, lpq, str + "," + SIGNS[c]);
             row.set(c, rowIndex, 0.0);
+        }
+        {
+            lock_guard<mutex> lock(pqMutex);
+            while (!lpq.empty()) {
+                gpq.push(lpq.top());
+                lpq.pop();
+                if (gpq.size() > ROWS_TO_PLAY) {
+                    gpq.pop();
+                }
+            }
         }
     }
 }
@@ -93,17 +93,20 @@ int main() {
     cout << "Generating permutations... " << flush;
     auto start = chrono::high_resolution_clock::now();
     Matrix row(peoplePercents.getRows(), peoplePercents.getCols());
-    if (true)
-        getPermutations(row, peoplePercents, bettingOdds, 0, false);
-    else
-        getPermutationsConcurrent(row, peoplePercents, bettingOdds, 0, true);
+    if (true) {
+        priority_queue<RowProperties, vector<RowProperties>, CompareRows> lpq;
+        getPermutations(row, peoplePercents, bettingOdds, 0, lpq);
+        gpq = lpq;
+    } else {
+        getPermutationsConcurrent(row, peoplePercents, bettingOdds, 0);
+    }
     auto end = std::chrono::high_resolution_clock::now();
     auto dur = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
     cout << dur.count() << " ms lapsed" << endl;
 
     cout << "Writing to file..." << endl;
     FileWriter fw(OUTPUT_PATH);
-    fw.writeToFile(pq);
+    fw.writeToFile(gpq);
 
     return 0;
 }

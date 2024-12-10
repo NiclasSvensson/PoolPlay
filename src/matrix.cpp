@@ -11,7 +11,7 @@ Matrix::Matrix(int rows, int cols) : rows(rows), cols(cols) {
 }
 
 // Getter
-double Matrix::get(int x, int y) {
+double Matrix::get(int x, int y) const {
     return matrix[y*cols + x];
 }
 
@@ -21,12 +21,12 @@ void Matrix::set(int x, int y, double val) {
 }
 
 // Get the number of rows
-int Matrix::getRows() {
+int Matrix::getRows() const {
     return rows;
 }
 
 // Get the number of columns
-int Matrix::getCols() {
+int Matrix::getCols() const {
     return cols;
 }
 
@@ -58,7 +58,7 @@ void Matrix::normalize() {
 }
 
 // Calculate probability
-double Matrix::calculateProbability(Matrix probabilities) {
+double Matrix::calculateProbability(Matrix probabilities) const {
     double rowProbability = 1.0;
     for (int y = 0; y < rows; ++y) {
         double gameProbability = 0.0;
@@ -71,7 +71,7 @@ double Matrix::calculateProbability(Matrix probabilities) {
 }
 
 // Write matrix to terminal prompt
-void Matrix::print() {
+void Matrix::print() const {
     for (int y = 0; y < rows; ++y) {
         for (int x = 0; x < cols; ++x) {
             cout << setw(6) << fixed << setprecision(2) << get(x, y) << " ";

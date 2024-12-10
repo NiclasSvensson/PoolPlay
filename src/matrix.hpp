@@ -18,14 +18,14 @@ class Matrix {
     public:
         Matrix();
         Matrix(int r, int c);
-        double get(int x, int y);
+        double get(int x, int y) const;
         void set(int x, int y, double val);
-        int getRows();
-        int getCols();
+        int getRows() const;
+        int getCols() const;
         void load(int r, int c, vector<string>& data, InputType iT);
         void normalize();
-        double calculateProbability(Matrix probabilities);
-        void print();
+        double calculateProbability(Matrix probabilities) const;
+        void print() const;
 };
 
 #endif
