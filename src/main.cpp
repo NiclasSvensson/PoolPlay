@@ -12,7 +12,7 @@
 using namespace std;
 
 priority_queue<RowProperties, vector<RowProperties>, CompareRows> gpq;
-std::mutex pqMutex;
+mutex pqMutex;
 
 void getPermutations(
     Matrix& row,
@@ -100,8 +100,8 @@ int main() {
     } else {
         getPermutationsConcurrent(row, peoplePercents, bettingOdds, 0);
     }
-    auto end = std::chrono::high_resolution_clock::now();
-    auto dur = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+    auto end = chrono::high_resolution_clock::now();
+    auto dur = chrono::duration_cast<chrono::milliseconds>(end - start);
     cout << dur.count() << " ms lapsed" << endl;
 
     cout << "Writing to file..." << endl;
