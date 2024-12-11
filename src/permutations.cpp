@@ -8,7 +8,7 @@ Permutations::Permutations(
         Matrix peoplePercents,
         Matrix bettingOdds
 ) : budget(budget), parallelLevel(parallelLevel), rowsPlayed(rowsPlayed), peoplePercents(peoplePercents), bettingOdds(bettingOdds) {
-    gpq = priority_queue<RowProperties, vector<RowProperties>, CompareRows>();
+    // Do nothing
 }
 
 // Find permutations sequentially
@@ -75,10 +75,10 @@ void Permutations::getPermutationsConcurrent(
 void Permutations::findRows(bool concurrent) {
     Matrix row(peoplePercents.getRows(), peoplePercents.getCols());
     if (concurrent) {
-        getPermutationsConcurrent(row, 0, "E");
+        getPermutationsConcurrent(row, 0);
     } else {
         priority_queue<RowProperties, vector<RowProperties>, CompareRows> lpq;
-        getPermutations(row, 0, lpq, "E");
+        getPermutations(row, 0, lpq);
         gpq = lpq;
     }
 }

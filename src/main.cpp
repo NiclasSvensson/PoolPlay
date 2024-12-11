@@ -1,11 +1,7 @@
 #include <iostream>
-#include <queue>
-#include <thread>
-#include <mutex>
 #include <chrono>
 #include <boost/program_options.hpp>
 
-#include "constants.hpp"
 #include "filereader.hpp"
 #include "filewriter.hpp"
 #include "matrix.hpp"
@@ -14,8 +10,9 @@
 using namespace std;
 using namespace boost::program_options;
 
+// Funtion that parses arguments from terminal prompt
 bool argParser(int argc, char* argv[], variables_map& vm) {
-    options_description desc("Options:");
+    options_description desc("Options");
     desc.add_options()
         ("help,h", "Produce help message")
         ("parallel,p", value<bool>()->default_value(false)->implicit_value(true), "Thread the program for increased performance")
@@ -33,10 +30,9 @@ bool argParser(int argc, char* argv[], variables_map& vm) {
     return false;
 }
 
+// Main function
 int main(int argc, char* argv[]) {
-    cout << "PoolPlay starting..." << endl;
-
-    cout << "Parsing arguments..." << endl;
+    cout << "PoolPlay!" << endl;
     variables_map vm;
     if (argParser(argc, argv, vm)) return 0;
 
