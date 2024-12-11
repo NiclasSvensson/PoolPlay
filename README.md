@@ -2,7 +2,19 @@
 
 This is a script selecting the best set of rows for pool games in Svenska Spel.
 
-# Install
+# Compile
+
+Install dependencies and compile according to below on Linux platform.
+
+## Install dependencies
+
+``` console
+sudo apt-get install g++
+sudo apt install libboost-all-dev
+sudo apt-get install libsfml-dev
+```
+
+## Compile
 
 ```console
 git clone git@github.com:NiclasSvensson/PoolPlay.git

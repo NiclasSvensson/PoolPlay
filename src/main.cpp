@@ -3,6 +3,7 @@
 #include <thread>
 #include <mutex>
 #include <chrono>
+#include <boost/program_options.hpp>
 
 #include "constants.hpp"
 #include "filereader.hpp"
@@ -10,6 +11,7 @@
 #include "matrix.hpp"
 
 using namespace std;
+using namespace boost::program_options;
 
 priority_queue<RowProperties, vector<RowProperties>, CompareRows> gpq;
 mutex pqMutex;
@@ -48,7 +50,7 @@ void getPermutationsConcurrent(
     string str = "E"
 )
 {
-    if (rowIndex < 2) {
+    if (rowIndex < 3) {
         vector<thread> childThreads;
         for (int c = 0; c < row.getCols(); ++c) {
             row.set(c, rowIndex, 1.0);
@@ -78,8 +80,29 @@ void getPermutationsConcurrent(
     }
 }
 
-int main() {
+bool argParser(int argc, char* argv[], variables_map& vm) {
+    options_description desc("Options:");
+    desc.add_options()
+        ("help,h", "produce help message")
+        ("parallel,p", value<bool>()->default_value(false)->implicit_value(true), "thread the program for increased performance");
+
+    store(parse_command_line(argc, argv, desc), vm);
+    notify(vm);
+
+    if (vm.count("help")) {
+        std::cout << desc << endl;
+        return true;
+    }
+
+    return false;
+}
+
+int main(int argc, char* argv[]) {
     cout << "PoolPlay starting..." << endl;
+
+    cout << "Parsing arguments..." << endl;
+    variables_map vm;
+    if (argParser(argc, argv, vm)) return 0;
 
     cout << "Parsing file..." << endl;
     Matrix peoplePercents, bettingOdds;
@@ -93,7 +116,7 @@ int main() {
     cout << "Generating permutations... " << flush;
     auto start = chrono::high_resolution_clock::now();
     Matrix row(peoplePercents.getRows(), peoplePercents.getCols());
-    if (true) {
+    if (!vm["parallel"].as<bool>()) {
         priority_queue<RowProperties, vector<RowProperties>, CompareRows> lpq;
         getPermutations(row, peoplePercents, bettingOdds, 0, lpq);
         gpq = lpq;
