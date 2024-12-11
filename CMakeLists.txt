@@ -12,6 +12,7 @@ FILE(
   "src/filereader.cpp"
   "src/matrix.cpp"
   "src/filewriter.cpp"
+  "src/permutations.cpp"
 )
 
 # Compile executable
