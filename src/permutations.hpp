@@ -21,7 +21,6 @@ class Permutations{
         int budget;
         int parallelLevel;
         double rowsPlayed;
-        bool concurrent;
     public:
         priority_queue<RowProperties, vector<RowProperties>, CompareRows> gpq;
         Permutations(
