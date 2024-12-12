@@ -25,9 +25,15 @@ struct RowProperties {
     double numberWinners;
 };
 
+/*struct CompareRows {
+    bool operator()(const RowProperties& rp1, const RowProperties& rp2) {
+        return rp1.probability > rp2.probability;
+    }
+};*/
+
 struct CompareRows {
     bool operator()(const RowProperties& rp1, const RowProperties& rp2) {
-        return rp1.probability < rp2.probability;
+        return rp1.probability * (rp1.expectedValue - 1) > rp2.probability * (rp2.expectedValue - 1);
     }
 };
 

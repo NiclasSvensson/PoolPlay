@@ -7,6 +7,7 @@
 #include <string>
 #include <thread>
 #include <mutex>
+#include <chrono>
 
 #include "constants.hpp"
 #include "matrix.hpp"
@@ -15,7 +16,7 @@ using namespace std;
 
 class Permutations{
     private:
-        Matrix peoplePercents, bettingOdds;
+        const Matrix peoplePercents, bettingOdds;
         mutex pqMutex;
         int budget;
         int parallelLevel;
@@ -41,7 +42,7 @@ class Permutations{
             int rowIndex,
             string str = "E"
         );
-        void findRows(bool concurrent);
+        int findRows(bool concurrent);
 
 };
 

@@ -23,7 +23,7 @@ class Matrix {
         int getRows() const;
         int getCols() const;
         void load(int r, int c, vector<string>& data, InputType iT);
-        void normalize();
+        void normalize(InputType iT);
         double calculateProbability(Matrix probabilities) const;
         void print() const;
 };

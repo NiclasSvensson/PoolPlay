@@ -45,11 +45,16 @@ void Matrix::load(int r, int c, vector<string>& data, InputType iT) {
 }
 
 // Normalizes matrix to propabilities
-void Matrix::normalize() {
+void Matrix::normalize(InputType iT) {
     for (int y = 0; y < rows; ++y) {
         double sum = 0;
         for (int x = 0; x < cols; ++x) {
-            sum += get(x, y);
+            if (iT == PERCENTS) {
+                sum += get(x, y);
+            } else if (iT == DECIMAL) {
+                set(x, y, 1 / get(x, y));
+                sum += get(x, y);
+            }
         }
         for (int x = 0; x < cols; ++x) {
             set(x, y, get(x, y) / sum);

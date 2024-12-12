@@ -1,5 +1,4 @@
 #include <iostream>
-#include <chrono>
 #include <boost/program_options.hpp>
 
 #include "filereader.hpp"
@@ -17,7 +16,7 @@ bool argParser(int argc, char* argv[], variables_map& vm) {
         ("help,h", "Produce help message")
         ("parallel,p", value<bool>()->default_value(false)->implicit_value(true), "Thread the program for increased performance")
         ("budget,b", value<int>()->default_value(100), "Budget, how many rows to generate")
-        ("jackpot,j", value<double>()->default_value(8000000.0), "Amount of rows played");
+        ("jackpot,j", value<double>()->default_value(2965000.0), "Amount of rows played");
 
     store(parse_command_line(argc, argv, desc), vm);
     notify(vm);
@@ -42,16 +41,12 @@ int main(int argc, char* argv[]) {
     fr.parseFile(peoplePercents, bettingOdds);
 
     cout << "Normalizing to probabilities..." << endl;
-    peoplePercents.normalize();
-    bettingOdds.normalize();
+    peoplePercents.normalize(PERCENTS);
+    bettingOdds.normalize(DECIMAL);
 
     cout << "Generating permutations... " << flush;
-    auto start = chrono::high_resolution_clock::now();
     Permutations per(vm["budget"].as<int>(), 3, vm["jackpot"].as<double>(), peoplePercents, bettingOdds);
-    per.findRows(vm["parallel"].as<bool>());
-    auto end = chrono::high_resolution_clock::now();
-    auto dur = chrono::duration_cast<chrono::milliseconds>(end - start);
-    cout << dur.count() << " ms lapsed" << endl;
+    cout << per.findRows(vm["parallel"].as<bool>()) << " ms lapsed" << endl;
 
     cout << "Writing to file..." << endl;
     FileWriter fw(OUTPUT_PATH);

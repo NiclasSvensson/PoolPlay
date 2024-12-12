@@ -72,8 +72,9 @@ void Permutations::getPermutationsConcurrent(
 }
 
 // Brute force the pool game
-void Permutations::findRows(bool concurrent) {
+int Permutations::findRows(bool concurrent) {
     Matrix row(peoplePercents.getRows(), peoplePercents.getCols());
+    auto start = chrono::high_resolution_clock::now();
     if (concurrent) {
         getPermutationsConcurrent(row, 0);
     } else {
@@ -81,4 +82,7 @@ void Permutations::findRows(bool concurrent) {
         getPermutations(row, 0, lpq);
         gpq = lpq;
     }
+    auto end = chrono::high_resolution_clock::now();
+    auto dur = chrono::duration_cast<chrono::milliseconds>(end - start);
+    return dur.count();
 }
