@@ -27,7 +27,7 @@ make
 
 # Run
 
-Create an `input.txt` file in the `inout/` folder. Fill it in according to the instructions in the upcoming section and run the application as descibed below:
+Create an `input.txt` file in the `input/` folder. Fill it in according to the instructions in the upcoming section and run the application as descibed below:
 
 ```console
 cd build

@@ -14,7 +14,7 @@ class FileWriter {
         ofstream outputFile;
     public:
         FileWriter(string outputPath);
-        void writeToFile(priority_queue<RowProperties, vector<RowProperties>, CompareRows>& pq);
+        void writeToFile(priority_queue<RowProperties, vector<RowProperties>, CompareRows> pq);
 };
 
 #endif

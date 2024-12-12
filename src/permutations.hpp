@@ -21,8 +21,8 @@ class Permutations{
         int budget;
         int parallelLevel;
         double rowsPlayed;
-    public:
         priority_queue<RowProperties, vector<RowProperties>, CompareRows> gpq;
+    public:
         Permutations(
             int budget,
             int parallelLevel,
@@ -33,7 +33,7 @@ class Permutations{
         void getPermutations(
             Matrix& row,
             int rowIndex,
-            priority_queue<RowProperties, vector<RowProperties>, CompareRows>& pq,
+            priority_queue<RowProperties, vector<RowProperties>, CompareRows>& lpq,
             string str = "E"
         );
         void getPermutationsConcurrent(
@@ -42,6 +42,7 @@ class Permutations{
             string str = "E"
         );
         int findRows(bool concurrent);
+        priority_queue<RowProperties, vector<RowProperties>, CompareRows> getRows();
 
 };
 

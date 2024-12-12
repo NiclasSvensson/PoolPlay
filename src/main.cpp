@@ -50,7 +50,7 @@ int main(int argc, char* argv[]) {
 
     cout << "Writing to file..." << endl;
     FileWriter fw(OUTPUT_PATH);
-    fw.writeToFile(per.gpq);
+    fw.writeToFile(per.getRows());
 
     return 0;
 }

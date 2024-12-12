@@ -15,21 +15,21 @@ Permutations::Permutations(
 void Permutations::getPermutations(
     Matrix& row,
     int rowIndex,
-    priority_queue<RowProperties, vector<RowProperties>, CompareRows>& pq,
+    priority_queue<RowProperties, vector<RowProperties>, CompareRows>& lpq,
     string str
 ) {
     if (rowIndex > row.getRows() - 1) {
         double probOdds = row.calculateProbability(bettingOdds);
         double probPeople = row.calculateProbability(peoplePercents);
         RowProperties rp = {str, probOdds, 0.7 / probPeople, 0.7 / probPeople * probOdds, rowsPlayed*probPeople};
-        pq.push(rp);
-        if (pq.size() > budget) {
-            pq.pop();
+        lpq.push(rp);
+        if (lpq.size() > budget) {
+            lpq.pop();
         }
     } else {
         for (int c = 0; c < row.getCols(); ++c) {
             row.set(c, rowIndex, 1.0);
-            getPermutations(row, rowIndex + 1, pq, str + "," + SIGNS[c]);
+            getPermutations(row, rowIndex + 1, lpq, str + "," + SIGNS[c]);
             row.set(c, rowIndex, 0.0);
         }
     }
@@ -42,14 +42,14 @@ void Permutations::getPermutationsConcurrent(
     string str
 ) {
     if (rowIndex < parallelLevel) {
-        vector<thread> childThreads;
+        vector<thread> threads;
         for (int c = 0; c < row.getCols(); ++c) {
             row.set(c, rowIndex, 1.0);
-            childThreads.emplace_back([this, row, rowIndex, str, c]() { this->getPermutationsConcurrent(row, rowIndex + 1, str + "," + SIGNS[c]); });
+            threads.emplace_back([this, row, rowIndex, str, c]() { this->getPermutationsConcurrent(row, rowIndex + 1, str + "," + SIGNS[c]); });
             row.set(c, rowIndex, 0.0);
         }
-        for (auto& child: childThreads) {
-            child.join();
+        for (auto& thread: threads) {
+            thread.join();
         }
     } else {
         priority_queue<RowProperties, vector<RowProperties>, CompareRows> lpq;
@@ -85,4 +85,8 @@ int Permutations::findRows(bool concurrent) {
     auto end = chrono::high_resolution_clock::now();
     auto dur = chrono::duration_cast<chrono::milliseconds>(end - start);
     return dur.count();
+}
+
+priority_queue<RowProperties, vector<RowProperties>, CompareRows> Permutations::getRows() {
+    return gpq;
 }
