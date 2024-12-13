@@ -64,7 +64,7 @@ class CustomComparator {
         string getAllDescriptions() const {
             string str = "";
             for (auto& pair: descriptions) {
-                str += (to_string(pair.first) + ": " + pair.second + "\n");
+                str = (to_string(pair.first) + ": " + pair.second + "\n") + str;
             }
             return str;
         };
