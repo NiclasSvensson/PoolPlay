@@ -6,16 +6,17 @@ Permutations::Permutations(
         int parallelLevel,
         double rowsPlayed,
         Matrix peoplePercents,
-        Matrix bettingOdds
-) : budget(budget), parallelLevel(parallelLevel), rowsPlayed(rowsPlayed), peoplePercents(peoplePercents), bettingOdds(bettingOdds) {
-    // Do nothing
+        Matrix bettingOdds,
+        CustomComparator cc
+) : budget(budget), parallelLevel(parallelLevel), rowsPlayed(rowsPlayed), peoplePercents(peoplePercents), bettingOdds(bettingOdds), cc(cc) {
+    gpq = priority_queue<RowProperties, vector<RowProperties>, CustomComparator>(cc);
 }
 
 // Find permutations sequentially
 void Permutations::getPermutations(
     Matrix& row,
     int rowIndex,
-    priority_queue<RowProperties, vector<RowProperties>, CompareRows>& lpq,
+    priority_queue<RowProperties, vector<RowProperties>, CustomComparator>& lpq,
     string str
 ) {
     if (rowIndex > row.getRows() - 1) {
@@ -52,7 +53,7 @@ void Permutations::getPermutationsConcurrent(
             thread.join();
         }
     } else {
-        priority_queue<RowProperties, vector<RowProperties>, CompareRows> lpq;
+        priority_queue<RowProperties, vector<RowProperties>, CustomComparator> lpq(cc);
         for (int c = 0; c < row.getCols(); ++c) {
             row.set(c, rowIndex, 1.0);
             getPermutations(row, rowIndex + 1, lpq, str + "," + SIGNS[c]);
@@ -78,7 +79,7 @@ int Permutations::findRows(bool concurrent) {
     if (concurrent) {
         getPermutationsConcurrent(row, 0);
     } else {
-        priority_queue<RowProperties, vector<RowProperties>, CompareRows> lpq;
+        priority_queue<RowProperties, vector<RowProperties>, CustomComparator> lpq(cc);
         getPermutations(row, 0, lpq);
         gpq = lpq;
     }
@@ -87,6 +88,6 @@ int Permutations::findRows(bool concurrent) {
     return dur.count();
 }
 
-priority_queue<RowProperties, vector<RowProperties>, CompareRows> Permutations::getRows() {
+priority_queue<RowProperties, vector<RowProperties>, CustomComparator> Permutations::getRows() {
     return gpq;
 }

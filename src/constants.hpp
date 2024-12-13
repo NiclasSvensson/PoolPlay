@@ -1,6 +1,8 @@
 #ifndef CONSTANTS
 #define CONSTANTS
 
+#include <unordered_map>
+
 using namespace std;
 
 const string INPUT_PATH = "../input/input.txt";
@@ -25,16 +27,50 @@ struct RowProperties {
     double numberWinners;
 };
 
-/*struct CompareRows {
-    bool operator()(const RowProperties& rp1, const RowProperties& rp2) {
-        return rp1.probability > rp2.probability;
-    }
-};*/
+class CustomComparator {
+    public:
+        enum ComparisonMode {
+            HIGHEST_PROBABILITY,
+            LOWEST_PROBABILITY,
+            LEINAD
+        };
 
-struct CompareRows {
-    bool operator()(const RowProperties& rp1, const RowProperties& rp2) {
-        return rp1.probability * (rp1.expectedValue - 1) > rp2.probability * (rp2.expectedValue - 1);
-    }
+        CustomComparator() {
+            descriptions = {
+                {HIGHEST_PROBABILITY, "Highest Probability"},
+                {LOWEST_PROBABILITY, "Lowest Probability"},
+                {LEINAD, "Leinad strategy"}
+            };
+        };
+
+        bool operator()(const RowProperties& rp1, const RowProperties& rp2) {
+            switch (mode) {
+                case HIGHEST_PROBABILITY:
+                    return rp1.probability > rp2.probability;
+                case LOWEST_PROBABILITY:
+                    return rp1.probability < rp2.probability;
+                case LEINAD:
+                    return rp1.probability * (rp1.expectedValue - 1) > rp2.probability * (rp2.expectedValue - 1);
+                default:
+                    return false; 
+            }
+        };
+
+        void setMode(int modeValue) {
+            if (descriptions.find(static_cast<ComparisonMode>(modeValue)) != descriptions.end())
+                mode = static_cast<ComparisonMode>(modeValue);
+        };
+
+        string getAllDescriptions() const {
+            string str = "";
+            for (auto& pair: descriptions) {
+                str += (to_string(pair.first) + ": " + pair.second + "\n");
+            }
+            return str;
+        };
+    private:
+        ComparisonMode mode;
+        unordered_map<ComparisonMode, string> descriptions;
 };
 
 #endif
