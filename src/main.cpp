@@ -19,6 +19,7 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc) 
     options_description desc("Options");
     desc.add_options()
         ("help,h", "Produce help message")
+        ("header,H", value<string>()->default_value("Topptipset,Omg=3254,Insats=1"), "File header example: Topptipset,Omg=3254,Insats=1")
         ("parallel,p", value<bool>()->default_value(false)->implicit_value(true), "Thread the program for increased performance")
         ("budget,b", value<int>()->default_value(100), "Budget, how many rows to generate")
         ("jackpot,j", value<double>()->default_value(2965000.0), "Amount of rows played")
@@ -57,7 +58,7 @@ int main(int argc, char* argv[]) {
 
     cout << "Writing to file..." << endl;
     FileWriter fw(OUTPUT_PATH);
-    fw.writeToFile(per.getRows());
+    fw.writeToFile(per.getRows(), vm["header"].as<string>());
 
     return 0;
 }
