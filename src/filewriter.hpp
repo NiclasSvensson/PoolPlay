@@ -4,6 +4,7 @@
 #include <iostream>
 #include <queue>
 #include <fstream>
+#include <iomanip>
 
 #include "constants.hpp"
 
@@ -14,7 +15,7 @@ class FileWriter {
         ofstream outputFile;
     public:
         FileWriter(string outputPath);
-        void writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, string header);
+        void writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, string header, bool print=false);
 };
 
 #endif
