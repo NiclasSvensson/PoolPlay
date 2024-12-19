@@ -22,7 +22,7 @@ void Permutations::getPermutations(
     if (rowIndex > row.getRows() - 1) {
         double probOdds = row.calculateProbability(bettingOdds);
         double probPeople = row.calculateProbability(peoplePercents);
-        RowProperties rp = {str, probOdds, 0.7 / probPeople, 0.7 / probPeople * probOdds, rowsPlayed*probPeople};
+        RowProperties rp = {str, probOdds, min(0.7 / probPeople, 0.7*rowsPlayed), 0.7 / probPeople * probOdds, rowsPlayed*probPeople};
         lpq.push(rp);
         if (lpq.size() > budget) {
             lpq.pop();
