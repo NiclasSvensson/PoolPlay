@@ -5,10 +5,11 @@ Permutations::Permutations(
         int budget,
         int parallelLevel,
         double rowsPlayed,
+        double cap,
         Matrix peoplePercents,
         Matrix bettingOdds,
         CustomComparator cc
-) : budget(budget), parallelLevel(parallelLevel), rowsPlayed(rowsPlayed), peoplePercents(peoplePercents), bettingOdds(bettingOdds), cc(cc) {
+) : budget(budget), parallelLevel(parallelLevel), rowsPlayed(rowsPlayed), cap(cap), peoplePercents(peoplePercents), bettingOdds(bettingOdds), cc(cc) {
     gpq = priority_queue<RowProperties, vector<RowProperties>, CustomComparator>(cc);
 }
 
@@ -23,6 +24,7 @@ void Permutations::getPermutations(
         double probOdds = row.calculateProbability(bettingOdds);
         double probPeople = row.calculateProbability(peoplePercents);
         RowProperties rp = {str, probOdds, min(0.7 / probPeople, 0.7*rowsPlayed), 0.7 / probPeople * probOdds, rowsPlayed*probPeople};
+        if (rp.payout < cap) return;
         lpq.push(rp);
         if (lpq.size() > budget) {
             lpq.pop();
@@ -88,6 +90,7 @@ int Permutations::findRows(bool concurrent) {
     return dur.count();
 }
 
+// Get the best rows according to the set strategy
 priority_queue<RowProperties, vector<RowProperties>, CustomComparator> Permutations::getRows() {
     return gpq;
 }

@@ -4,15 +4,12 @@
 FileWriter::FileWriter(int games): games(games) {
     outputFile = ofstream(OUTPUT_PATH);
     statsFile = ofstream(STATS_PATH);
-    format = {games*2+1, 19, 14, 16, 19};
-    precision = {0, 9, 0, 4, 0};
     tableHeader = {"Row:", "Probability to win:", "Excpected pay:", "Excpected value:", "Number of winners:"};
+    format = {games*2+1, 19, 14, 16, 18};
+    precision = {0, 9, 0, 4, 0};
     line = "|:";
-    int i = 0;
-    for (int form: format) {
-        line += string(form + 1, '-') + (i == 0 ? "|": ":|");
-        ++i;
-    }
+    for (int i = 0; i < format.size(); ++i)
+        line += string(format[i] + 1, '-') + (i == 0 ? "|": ":|");
 }
 
 // Print stats of selected rows to terminal

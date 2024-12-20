@@ -18,9 +18,8 @@ class Permutations{
     private:
         const Matrix peoplePercents, bettingOdds;
         mutex pqMutex;
-        int budget;
-        int parallelLevel;
-        double rowsPlayed;
+        int budget, parallelLevel;
+        double rowsPlayed, cap;
         priority_queue<RowProperties, vector<RowProperties>, CustomComparator> gpq;
         CustomComparator cc;
     public:
@@ -28,6 +27,7 @@ class Permutations{
             int budget,
             int parallelLevel,
             double rowsPlayed,
+            double cap,
             Matrix peoplePercents,
             Matrix bettingOdds,
             CustomComparator cc

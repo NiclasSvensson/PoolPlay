@@ -35,7 +35,6 @@ class CustomComparator {
             LOWEST_PROBABILITY,
             LEINAD,
             EXCPECTED_VALUE,
-            NICLAS
         };
 
         CustomComparator() {
@@ -44,7 +43,6 @@ class CustomComparator {
                 {LOWEST_PROBABILITY, "Lowest Probability"},
                 {LEINAD, "Leinad strategy"},
                 {EXCPECTED_VALUE, "Highest Ev"},
-                {NICLAS, "Niclas strategy"}
             };
         };
 
@@ -58,11 +56,6 @@ class CustomComparator {
                     return rp1.probability * (rp1.expectedValue - 1) > rp2.probability * (rp2.expectedValue - 1);
                 case EXCPECTED_VALUE:
                     return rp1.expectedValue > rp2.expectedValue;
-                case NICLAS: {
-                    int payoutTh = 50000;
-                    if (rp1.payout >= payoutTh && rp2.payout < payoutTh) return true;   
-                    return rp1.probability * (rp1.expectedValue - 1) > rp2.probability * (rp2.expectedValue - 1);
-                }
                 default:
                     return false; 
             }
