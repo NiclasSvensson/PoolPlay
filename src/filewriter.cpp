@@ -1,39 +1,38 @@
 #include "filewriter.hpp"
 
 // Constructor
-FileWriter::FileWriter(string outputPath, int games): games(games) {
-    outputFile = ofstream(outputPath);
-    format = {games*2+1, 13, 12, 10, 8};
+FileWriter::FileWriter(int games): games(games) {
+    outputFile = ofstream(OUTPUT_PATH);
+    statsFile = ofstream(STATS_PATH);
+    format = {games*2+1, 11, 9, 9, 8};
     precision = {0, 9, 0, 4, 0};
     tableHeader = {"Row:", "Pr:", "Pay:", "Ev:", "Winners:"};
-    tableWidth = 1+5*3;
+    line = "|";
     for (int form: format) {
-        tableWidth += form;
+        line += string(form + 2, '-') + '|';
     }
-    line = string(tableWidth, '-');
 }
 
 // Print stats of selected rows to terminal
 template <typename T>
 void FileWriter::printStats(vector<T>& vec, bool left) {
     int i = 0;
-    cout << "| ";
+    statsFile << "| ";
     for (const auto& element : vec) {
-        if (i == 0 || left) cout << std::left;
-        else cout << std::right;
-        std::visit([i, this](const auto& val) { cout << setw(this->format[i]) << fixed << setprecision(this->precision[i]) << val << " | "; }, element);
+        if (i == 0 || left) statsFile << std::left;
+        else statsFile << std::right;
+        std::visit([i, this](const auto& val) { this->statsFile << setw(this->format[i]) << fixed << setprecision(this->precision[i]) << val << " | "; }, element);
         ++i;
     }
-    cout << endl;
+    statsFile << endl;
 }
 
 // Writes the result to file
 void FileWriter::writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, string header, bool print) {
     outputFile << header << '\n';
     if (print) {
-        cout << line << endl;
         printStats(tableHeader, true);
-        cout << line << endl;
+        statsFile << line << endl;
     }
     while (!pq.empty()) {
         outputFile << pq.top().row << '\n';
@@ -42,8 +41,5 @@ void FileWriter::writeToFile(priority_queue<RowProperties, vector<RowProperties>
             printStats(stats);
         }
         pq.pop();
-    }
-    if (print) {
-        cout << line << endl;
     }
 }

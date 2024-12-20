@@ -7,6 +7,7 @@ using namespace std;
 
 const string INPUT_PATH = "../input/input.txt";
 const string OUTPUT_PATH = "../output/output.txt";
+const string STATS_PATH = "../output/stats.md";
 
 const string REGEX_GAMES = R"((.+?)\s-\s(.+))";
 const string REGEX_PERCENTS = R"(((\d+))%)";
@@ -33,7 +34,8 @@ class CustomComparator {
             HIGHEST_PROBABILITY,
             LOWEST_PROBABILITY,
             LEINAD,
-            EXCPECTED_VALUE
+            EXCPECTED_VALUE,
+            NICLAS
         };
 
         CustomComparator() {
@@ -41,7 +43,8 @@ class CustomComparator {
                 {HIGHEST_PROBABILITY, "Highest Probability"},
                 {LOWEST_PROBABILITY, "Lowest Probability"},
                 {LEINAD, "Leinad strategy"},
-                {EXCPECTED_VALUE, "Highest Ev"}
+                {EXCPECTED_VALUE, "Highest Ev"},
+                {NICLAS, "Niclas strategy"}
             };
         };
 
@@ -55,6 +58,11 @@ class CustomComparator {
                     return rp1.probability * (rp1.expectedValue - 1) > rp2.probability * (rp2.expectedValue - 1);
                 case EXCPECTED_VALUE:
                     return rp1.expectedValue > rp2.expectedValue;
+                case NICLAS: {
+                    int payoutTh = 50000;
+                    if (rp1.payout >= payoutTh && rp2.payout < payoutTh) return true;   
+                    return rp1.probability * (rp1.expectedValue - 1) > rp2.probability * (rp2.expectedValue - 1);
+                }
                 default:
                     return false; 
             }

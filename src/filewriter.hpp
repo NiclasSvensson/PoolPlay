@@ -14,13 +14,14 @@ using namespace std;
 class FileWriter {
     private:
         ofstream outputFile;
+        ofstream statsFile;
         vector<int> format;
         vector<int> precision;
         vector<variant<string>> tableHeader;
-        int games, tableWidth;
+        int games;
         string line;
     public:
-        FileWriter(string outputPath, int games);
+        FileWriter(int games);
         template <typename T>
         void printStats(vector<T>& vec, bool left=false);
         void writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, string header, bool print=false);
