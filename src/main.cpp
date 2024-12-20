@@ -58,7 +58,7 @@ int main(int argc, char* argv[]) {
     cout << per.findRows(vm["parallel"].as<bool>()) << " ms lapsed" << endl;
 
     cout << "Writing to file..." << endl;
-    FileWriter fw(OUTPUT_PATH);
+    FileWriter fw(OUTPUT_PATH, peoplePercents.getRows());
     fw.writeToFile(per.getRows(), vm["header"].as<string>(), vm["print"].as<bool>());
 
     return 0;

@@ -1,9 +1,9 @@
 #include "filewriter.hpp"
 
 // Constructor
-FileWriter::FileWriter(string outputPath) {
+FileWriter::FileWriter(string outputPath, int games): games(games) {
     outputFile = ofstream(outputPath);
-    format = {27, 13, 12, 10, 8};
+    format = {games*2+1, 13, 12, 10, 8};
     precision = {0, 9, 0, 4, 0};
     tableHeader = {"Row:", "Pr:", "Pay:", "Ev:", "Winners:"};
     tableWidth = 1+5*3;
@@ -15,10 +15,12 @@ FileWriter::FileWriter(string outputPath) {
 
 // Print stats of selected rows to terminal
 template <typename T>
-void FileWriter::printStats(vector<T>& vec) {
+void FileWriter::printStats(vector<T>& vec, bool left) {
     int i = 0;
     cout << "| ";
     for (const auto& element : vec) {
+        if (i == 0 || left) cout << std::left;
+        else cout << std::right;
         std::visit([i, this](const auto& val) { cout << setw(this->format[i]) << fixed << setprecision(this->precision[i]) << val << " | "; }, element);
         ++i;
     }
@@ -30,15 +32,13 @@ void FileWriter::writeToFile(priority_queue<RowProperties, vector<RowProperties>
     outputFile << header << '\n';
     if (print) {
         cout << line << endl;
-        cout << std::left;
-        printStats(tableHeader);
+        printStats(tableHeader, true);
         cout << line << endl;
     }
     while (!pq.empty()) {
         outputFile << pq.top().row << '\n';
         if (print) {
             vector<variant<string, double>> stats = {pq.top().row, pq.top().probability, pq.top().payout, pq.top().expectedValue, pq.top().numberWinners};
-            cout << std::right;
             printStats(stats);
         }
         pq.pop();

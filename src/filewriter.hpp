@@ -17,12 +17,12 @@ class FileWriter {
         vector<int> format;
         vector<int> precision;
         vector<variant<string>> tableHeader;
-        int tableWidth;
+        int games, tableWidth;
         string line;
     public:
-        FileWriter(string outputPath);
+        FileWriter(string outputPath, int games);
         template <typename T>
-        void printStats(vector<T>& vec);
+        void printStats(vector<T>& vec, bool left=false);
         void writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, string header, bool print=false);
 };
 

@@ -32,14 +32,16 @@ class CustomComparator {
         enum ComparisonMode {
             HIGHEST_PROBABILITY,
             LOWEST_PROBABILITY,
-            LEINAD
+            LEINAD,
+            EXCPECTED_VALUE
         };
 
         CustomComparator() {
             descriptions = {
                 {HIGHEST_PROBABILITY, "Highest Probability"},
                 {LOWEST_PROBABILITY, "Lowest Probability"},
-                {LEINAD, "Leinad strategy"}
+                {LEINAD, "Leinad strategy"},
+                {EXCPECTED_VALUE, "Highest Ev"}
             };
         };
 
@@ -51,6 +53,8 @@ class CustomComparator {
                     return rp1.probability < rp2.probability;
                 case LEINAD:
                     return rp1.probability * (rp1.expectedValue - 1) > rp2.probability * (rp2.expectedValue - 1);
+                case EXCPECTED_VALUE:
+                    return rp1.expectedValue > rp2.expectedValue;
                 default:
                     return false; 
             }
