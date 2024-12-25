@@ -19,12 +19,12 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
     options_description desc("Options");
     desc.add_options()
         ("help,h", "Produce help message")
-        ("header,H", value<string>()->default_value("header"), "Example: Topptipset,Omg=3254,Insats=1")
+        ("header,H", value<string>()->default_value("Stryktipset"), "Example: Topptipset,Omg=3254,Insats=1")
         ("parallel,p", value<bool>()->default_value(false)->implicit_value(true), "Thread the program")
         ("print,P", value<bool>()->default_value(false)->implicit_value(true), "Print stats to stats.md")
         ("budget,b", value<int>()->default_value(100), "How many rows to generate")
         ("jackpot,j", value<double>()->default_value(games < 10 ? 1500000 : 20000000), "Amount of rows played")
-        ("cap,c", value<double>()->default_value(10000.0), "Least amount of money to win")
+        ("cap,c", value<double>()->default_value(0), "Least amount of money to win")
         ("mode,m", value<int>()->default_value(0), charArray);
 
     store(parse_command_line(argc, argv, desc), vm);

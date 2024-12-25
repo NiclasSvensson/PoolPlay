@@ -28,13 +28,13 @@ void FileWriter::printStats(vector<T>& vec, bool left) {
 
 // Writes the result to file
 void FileWriter::writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, string header, bool print) {
-    outputFile << header << '\n';
+    outputFile << header << endl;
     if (print) {
         printStats(tableHeader, true);
         statsFile << line << endl;
     }
     while (!pq.empty()) {
-        outputFile << pq.top().row << '\n';
+        outputFile << pq.top().row << endl;
         if (print) {
             vector<variant<string, double>> stats = {pq.top().row, pq.top().probability, pq.top().payout, pq.top().expectedValue, pq.top().numberWinners};
             printStats(stats);
