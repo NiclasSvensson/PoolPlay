@@ -39,6 +39,10 @@ void Matrix::load(int r, int c, vector<string>& data, InputType iT) {
             data[i].pop_back();
         } else if (iT == DECIMAL) {
             replace(data[i].begin(), data[i].end(), ',', '.');
+        } else if (iT == INTEGER) {
+            // do nothing
+        } else if (iT == DECIMAL_POINT) {
+            // do nothing
         }
         matrix[i] = stod(data[i]);
     }

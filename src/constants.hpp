@@ -15,9 +15,13 @@ const string REGEX_ODDS = R"(\d+,\d+)";
 
 const string SIGNS = "1X2";
 
+const vector<string> GAME_NAMES = {"stryktipset", "europatipset", "topptipset"};
+
 enum InputType {
   PERCENTS,
-  DECIMAL
+  DECIMAL,
+  INTEGER,
+  DECIMAL_POINT
 };
 
 struct RowProperties {
@@ -53,7 +57,7 @@ class CustomComparator {
                 case LOWEST_PROBABILITY:
                     return rp1.probability < rp2.probability;
                 case LEINAD:
-                    return rp1.probability * (rp1.expectedValue - 1) > rp2.probability * (rp2.expectedValue - 1);
+                    return rp1.probability * (rp1.expectedValue - 0.2) > rp2.probability * (rp2.expectedValue - 0.2);
                 case EXCPECTED_VALUE:
                     return rp1.expectedValue > rp2.expectedValue;
                 default:

@@ -5,6 +5,7 @@
 #include "filereader.hpp"
 #include "filewriter.hpp"
 #include "matrix.hpp"
+#include "webfetcher.hpp"
 #include "permutations.hpp"
 
 using namespace std;
@@ -12,20 +13,30 @@ using namespace boost::program_options;
 
 // Funtion that parses arguments from terminal prompt
 bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, int games) {
+    string gameNames = "";
+    for (int i = 0; i < GAME_NAMES.size(); ++i) {
+        gameNames += (to_string(i) + ": " + GAME_NAMES[i] + "\n");
+    }
+    char gamesArray[gameNames.size() + 1];
+    strcpy(gamesArray, gameNames.c_str());
+
     string modes = cc.getAllDescriptions();
-    char charArray[modes.size() + 1];
-    strcpy(charArray, modes.c_str());
+    char modesArray[modes.size() + 1];
+    strcpy(modesArray, modes.c_str());
     
     options_description desc("Options");
     desc.add_options()
         ("help,h", "Produce help message")
-        ("header,H", value<string>()->default_value("Stryktipset"), "Example: Topptipset,Omg=3254,Insats=1")
-        ("parallel,p", value<bool>()->default_value(false)->implicit_value(true), "Thread the program")
-        ("print,P", value<bool>()->default_value(false)->implicit_value(true), "Print stats to stats.md")
-        ("budget,b", value<int>()->default_value(100), "How many rows to generate")
-        ("jackpot,j", value<double>()->default_value(games < 10 ? 1500000 : 20000000), "Amount of rows played")
-        ("cap,c", value<double>()->default_value(0), "Least amount of money to win")
-        ("mode,m", value<int>()->default_value(0), charArray);
+        ("header,H", value<string>()->default_value("Stryktipset"), "Example: Topptipset,Omg=3254,Insats=1\n")
+        ("web,w", value<bool>()->default_value(false)->implicit_value(true), "Fetch data by web request\n")
+        ("parallel,p", value<bool>()->default_value(false)->implicit_value(true), "Thread the program\n")
+        ("print,P", value<bool>()->default_value(false)->implicit_value(true), "Print stats to stats.md\n")
+        ("budget,b", value<int>()->default_value(100), "How many rows to generate\n")
+        ("jackpot,j", value<double>()->default_value(games < 10 ? 1500000 : 20000000), "Amount of rows played\n")
+        ("cap,c", value<double>()->default_value(0), "Least amount of money to win\n")
+        ("game,g", value<int>()->default_value(2), gamesArray)
+        ("omg,o", value<int>()->default_value(-1), "If Topptipset, set 'omg'\n")
+        ("mode,m", value<int>()->default_value(0), modesArray);
 
     store(parse_command_line(argc, argv, desc), vm);
     notify(vm);
@@ -41,16 +52,24 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
 // Main function
 int main(int argc, char* argv[]) {
     cout << "PoolPlay!" << endl;
-
-    cout << "Parsing file..." << endl;
-    Matrix peoplePercents, bettingOdds;
-    FileReader fr(INPUT_PATH);
-    fr.parseFile(peoplePercents, bettingOdds);
-
     cout << "Parsing arguments..." << endl;
+    Matrix peoplePercents, bettingOdds;
     variables_map vm;
     CustomComparator cc;
     if (argParser(argc, argv, vm, cc, peoplePercents.getRows())) return 0;
+
+    if (vm["web"].as<bool>()){
+        cout << "Making web request..." << endl;
+        WebFetcher wf(vm["game"].as<int>());
+        wf.parseJSON(peoplePercents, bettingOdds, vm["omg"].as<int>());
+    } else {
+        cout << "Parsing file..." << endl;
+        FileReader fr(INPUT_PATH);
+        fr.parseFile(peoplePercents, bettingOdds);
+    }
+    //peoplePercents.print();
+    //cout << endl;
+    //bettingOdds.print();
 
     cout << "Normalizing to probabilities..." << endl;
     peoplePercents.normalize(PERCENTS);
