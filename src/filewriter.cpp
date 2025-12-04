@@ -27,17 +27,31 @@ void FileWriter::printStats(vector<T>& vec, bool left) {
 }
 
 // Writes the result to file
-void FileWriter::writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, string header, bool print) {
+void FileWriter::writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, Matrix& distributions, string header, bool print) {
     outputFile << header << endl;
     if (print) {
         printStats(tableHeader, true);
         statsFile << line << endl;
     }
     while (!pq.empty()) {
-        outputFile << pq.top().row << endl;
+        string row = pq.top().row;
+        outputFile << row << endl;
         if (print) {
             vector<variant<string, double>> stats = {pq.top().row, pq.top().probability, pq.top().payout, pq.top().expectedValue, pq.top().numberWinners};
             printStats(stats);
+        }
+        int i = 0;
+        for (char c: row) {
+            if (c == '1') {
+                distributions.set(0, i, distributions.get(0, i) + 1);
+                i += 1;
+            } else if (c == 'X') {
+                distributions.set(1, i, distributions.get(1, i) + 1);
+                i += 1;
+            } else if (c == '2') {
+                distributions.set(2, i, distributions.get(2, i) + 1);
+                i += 1;
+            }
         }
         pq.pop();
     }

@@ -66,6 +66,7 @@ int main(int argc, char* argv[]) {
         WebFetcher wf(vm["game"].as<int>());
         wf.parseJSON(peoplePercents, bettingOdds, vm["omg"].as<int>());
         pot = wf.getPot();
+        cout << "The pot today is " << pot << "kr!" << endl;
     } else {
         cout << "Parsing file..." << endl;
         FileReader fr(INPUT_PATH);
@@ -85,10 +86,15 @@ int main(int argc, char* argv[]) {
 
     cout << "Writing to file..." << endl;
     FileWriter fw(peoplePercents.getRows());
+    Matrix distributions(peoplePercents.getRows(), peoplePercents.getCols());
     if (vm["web"].as<bool>())
-        fw.writeToFile(per.getRows(), vm["game"].as<int>() == 2 ? GAME_NAMES[vm["game"].as<int>()] + ",omg=" + to_string(vm["omg"].as<int>()) + ",insats=1" : GAME_NAMES[vm["game"].as<int>()], vm["print"].as<bool>());
+        fw.writeToFile(per.getRows(), distributions, vm["game"].as<int>() == 2 ? GAME_NAMES[vm["game"].as<int>()] + ",omg=" + to_string(vm["omg"].as<int>()) + ",insats=1" : GAME_NAMES[vm["game"].as<int>()], vm["print"].as<bool>());
     else
-        fw.writeToFile(per.getRows(), vm["header"].as<string>(), vm["print"].as<bool>());
+        fw.writeToFile(per.getRows(), distributions, vm["header"].as<string>(), vm["print"].as<bool>());
+
+    cout << "Distributions of signs:" << endl;
+    distributions.normalize(PERCENTS);
+    distributions.print();
 
     return 0;
 }

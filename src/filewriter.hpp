@@ -8,6 +8,7 @@
 #include <variant>
 
 #include "constants.hpp"
+#include "matrix.hpp"
 
 using namespace std;
 
@@ -24,7 +25,7 @@ class FileWriter {
         FileWriter(int games);
         template <typename T>
         void printStats(vector<T>& vec, bool left=false);
-        void writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, string header, bool print=false);
+        void writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, Matrix& distributions, string header, bool print=false);
 };
 
 //#include "filewriter.tpp"
