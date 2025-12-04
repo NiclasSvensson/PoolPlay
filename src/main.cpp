@@ -35,7 +35,7 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
         ("jackpot,j", value<double>()->default_value(games < 10 ? 1500000 : 20000000), "Amount of rows played\n")
         ("cap,c", value<double>()->default_value(0), "Least amount of money to win\n")
         ("risk,r", value<double>()->default_value(0), "Set risk\n")
-        ("game,g", value<int>()->default_value(2), gamesArray)
+        ("game,g", value<int>()->default_value(0), gamesArray)
         ("omg,o", value<int>()->default_value(-1), "If Topptipset, set 'omg'\n")
         ("mode,m", value<int>()->default_value(0), modesArray);
 
@@ -43,9 +43,24 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
     notify(vm);
 
     if (vm.count("help")) {
-        std::cout << desc << endl;
+        cout << desc << endl;
         return true;
     }
+    if (vm["web"].as<bool>()) {
+        if (vm["game"].as<int>() == 2 && vm["omg"].as<int>() == -1) {
+            cout << "You must set an 'omg' when selecting topptipset." << endl;
+            return true;
+        }
+        if (vm["game"].as<int>() < 0 || vm["game"].as<int>() >= GAME_NAMES.size()) {
+            cout << "The game setting is invalid." << endl;
+            return true;
+        }
+        if (vm["omg"].as<int>() != -1 && vm["game"].as<int>() != 2) {
+            cout << "Do not set 'omg' when not selecting topptipset." << endl;
+            return true;
+        }
+    }
+
     cc.setMode(vm["mode"].as<int>());
     cc.setRisk(vm["risk"].as<double>());
     return false;

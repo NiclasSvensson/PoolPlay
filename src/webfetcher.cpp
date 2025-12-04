@@ -83,22 +83,31 @@ pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, i
     int productId, retDrawNumber;
     vector<int> ids;
     
+    bool omgFound = false;
     for (auto& [key, value] : dataObject.at("Draws").at("entities").items()) {
-        productId = value.at("productId");
-        retDrawNumber = value.at("drawNumber");
-        pot = stod(string(value.at("currentNetSale")));
-        if (drawNumber == -1) break;
-        if (value.at("drawNumber") == drawNumber) {
-            if (drawNumber != -1) {
-                for (auto& [k, v] : value.at("drawEvents").items()) {
-                    ids.push_back(v.at("matchId"));
-                }
-            }
+        if (drawNumber == -1) {
+            productId = value.at("productId");
             retDrawNumber = value.at("drawNumber");
             pot = stod(string(value.at("currentNetSale")));
+            omgFound = true;
+            break;
+        }
+        if (value.at("drawNumber") == drawNumber) {
+            for (auto& [k, v] : value.at("drawEvents").items()) {
+                ids.push_back(v.at("matchId"));
+            }
+            productId = value.at("productId");
+            retDrawNumber = value.at("drawNumber");
+            pot = stod(string(value.at("currentNetSale")));
+            omgFound = true;
             break;
         }
     }
+    if (!omgFound) {
+        cout << "No 'omg' with number " << drawNumber << "." << endl;
+        throw;
+    }
+    
     // Get Ids
     int i = 0;
     for (auto& [key, value] : dataObject.at("BetEvents").items()) {
