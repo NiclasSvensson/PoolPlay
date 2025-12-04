@@ -34,6 +34,7 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
         ("budget,b", value<int>()->default_value(100), "How many rows to generate\n")
         ("jackpot,j", value<double>()->default_value(games < 10 ? 1500000 : 20000000), "Amount of rows played\n")
         ("cap,c", value<double>()->default_value(0), "Least amount of money to win\n")
+        ("risk,r", value<double>()->default_value(0), "Set risk\n")
         ("game,g", value<int>()->default_value(2), gamesArray)
         ("omg,o", value<int>()->default_value(-1), "If Topptipset, set 'omg'\n")
         ("mode,m", value<int>()->default_value(0), modesArray);
@@ -46,6 +47,7 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
         return true;
     }
     cc.setMode(vm["mode"].as<int>());
+    cc.setRisk(vm["risk"].as<double>());
     return false;
 }
 
@@ -58,10 +60,12 @@ int main(int argc, char* argv[]) {
     CustomComparator cc;
     if (argParser(argc, argv, vm, cc, peoplePercents.getRows())) return 0;
 
+    double pot;
     if (vm["web"].as<bool>()){
         cout << "Making web request..." << endl;
         WebFetcher wf(vm["game"].as<int>());
         wf.parseJSON(peoplePercents, bettingOdds, vm["omg"].as<int>());
+        pot = wf.getPot();
     } else {
         cout << "Parsing file..." << endl;
         FileReader fr(INPUT_PATH);
@@ -76,12 +80,15 @@ int main(int argc, char* argv[]) {
     bettingOdds.normalize(DECIMAL);
 
     cout << "Generating permutations... " << flush;
-    Permutations per(vm["budget"].as<int>(), 3, vm["jackpot"].as<double>(), vm["cap"].as<double>(), peoplePercents, bettingOdds, cc);
+    Permutations per(vm["budget"].as<int>(), 3, vm["web"].as<bool>() ? pot : vm["jackpot"].as<double>(), vm["cap"].as<double>(), peoplePercents, bettingOdds, cc);
     cout << per.findRows(vm["parallel"].as<bool>()) << " ms lapsed" << endl;
 
     cout << "Writing to file..." << endl;
     FileWriter fw(peoplePercents.getRows());
-    fw.writeToFile(per.getRows(), vm["header"].as<string>(), vm["print"].as<bool>());
+    if (vm["web"].as<bool>())
+        fw.writeToFile(per.getRows(), vm["game"].as<int>() == 2 ? GAME_NAMES[vm["game"].as<int>()] + ",omg=" + to_string(vm["omg"].as<int>()) + ",insats=1" : GAME_NAMES[vm["game"].as<int>()], vm["print"].as<bool>());
+    else
+        fw.writeToFile(per.getRows(), vm["header"].as<string>(), vm["print"].as<bool>());
 
     return 0;
 }

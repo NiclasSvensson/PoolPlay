@@ -2,6 +2,7 @@
 #define WEBFETCHER
 
 #include <iostream>
+#include <string>
 #include <boost/program_options.hpp>
 #include <boost/beast.hpp>
 #include <boost/asio.hpp>
@@ -20,12 +21,14 @@ using tcp = net::ip::tcp;
 
 class WebFetcher {
     private:
+        double pot;
         int gameNum;
         nlohmann::json dataObject;
         string extractJsonObject(const std::string& text, size_t startPos);
         nlohmann::json extractComponentRegistry(const std::string& html);
         pair<string, string> getEventTypeStatisticId(vector<string> &etsi, int drawNumber);
     public:
+        double getPot();
         WebFetcher(int gameName);
         void parseJSON(Matrix& peoplePercents, Matrix& bettingOdds, int drawNumber);
 };

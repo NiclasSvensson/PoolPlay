@@ -57,7 +57,7 @@ class CustomComparator {
                 case LOWEST_PROBABILITY:
                     return rp1.probability < rp2.probability;
                 case LEINAD:
-                    return rp1.probability * (rp1.expectedValue - 0.2) > rp2.probability * (rp2.expectedValue - 0.2);
+                    return rp1.probability * (rp1.expectedValue - risk) > rp2.probability * (rp2.expectedValue - risk);
                 case EXCPECTED_VALUE:
                     return rp1.expectedValue > rp2.expectedValue;
                 default:
@@ -77,7 +77,14 @@ class CustomComparator {
             }
             return str;
         };
+        double getRisk() {
+            return risk;
+        };
+        void setRisk(double r) {
+            risk = r;
+        };
     private:
+        double risk;
         ComparisonMode mode;
         unordered_map<ComparisonMode, string> descriptions;
 };

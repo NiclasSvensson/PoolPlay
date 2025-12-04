@@ -29,6 +29,7 @@ WebFetcher::WebFetcher(int gameName) : gameNum(gameName) {
         http::read(stream, buffer, res);
         std::string html = beast::buffers_to_string(res.body().data());
         dataObject = extractComponentRegistry(html);
+        //cout << html << endl;
         //std::cout << dataObject.dump(2) << std::endl;
     }  catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << std::endl;
@@ -85,6 +86,7 @@ pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, i
     for (auto& [key, value] : dataObject.at("Draws").at("entities").items()) {
         productId = value.at("productId");
         retDrawNumber = value.at("drawNumber");
+        pot = stod(string(value.at("currentNetSale")));
         if (drawNumber == -1) break;
         if (value.at("drawNumber") == drawNumber) {
             if (drawNumber != -1) {
@@ -93,6 +95,7 @@ pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, i
                 }
             }
             retDrawNumber = value.at("drawNumber");
+            pot = stod(string(value.at("currentNetSale")));
             break;
         }
     }
@@ -128,4 +131,8 @@ void WebFetcher::parseJSON(Matrix& peoplePercents, Matrix& bettingOdds, int draw
     }
     peoplePercents.load(etsi.size(), 3, percents, INTEGER);
     bettingOdds.load(etsi.size(), 3, odds, DECIMAL_POINT);
+}
+
+double WebFetcher::getPot(){
+    return pot;
 }
