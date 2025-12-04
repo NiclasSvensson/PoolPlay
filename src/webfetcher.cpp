@@ -78,7 +78,13 @@ nlohmann::json WebFetcher::extractComponentRegistry(const std::string& html) {
     }
 }
 
-pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, int drawNumber) {
+void WebFetcher::getGames(vector<string> &games, nlohmann::json &jsonGames){
+    for (auto& [key, value] : jsonGames.at("drawEvents").items()) {
+        games.push_back(string(value.at("eventDescription")));
+    }
+}
+
+pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, vector<string> &games, int drawNumber) {
     // For topptipset
     int productId, retDrawNumber;
     vector<int> ids;
@@ -86,6 +92,7 @@ pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, i
     bool omgFound = false;
     for (auto& [key, value] : dataObject.at("Draws").at("entities").items()) {
         if (drawNumber == -1) {
+            getGames(games, value);
             productId = value.at("productId");
             retDrawNumber = value.at("drawNumber");
             pot = stod(string(value.at("currentNetSale")));
@@ -96,6 +103,7 @@ pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, i
             for (auto& [k, v] : value.at("drawEvents").items()) {
                 ids.push_back(v.at("matchId"));
             }
+            getGames(games, value);
             productId = value.at("productId");
             retDrawNumber = value.at("drawNumber");
             pot = stod(string(value.at("currentNetSale")));
@@ -124,9 +132,9 @@ pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, i
     return pair<string, string>(to_string(productId), to_string(retDrawNumber));
 }
 
-void WebFetcher::parseJSON(Matrix& peoplePercents, Matrix& bettingOdds, int drawNumber) {
+void WebFetcher::parseJSON(Matrix& peoplePercents, Matrix& bettingOdds, vector<string> &games, int drawNumber) {
     vector<string> etsi(drawNumber == -1 ? 13 : 8);
-    pair<string, string> keys = getEventTypeStatisticId(etsi, drawNumber);
+    pair<string, string> keys = getEventTypeStatisticId(etsi, games, drawNumber);
     vector<string> percents, odds;
     for (auto e : etsi) {
         for (auto& [key, p] : dataObject.at("EventTypeStatistic").at(e).at("distributions").at(keys.first).at(keys.second).at("current").at("value").items()) {

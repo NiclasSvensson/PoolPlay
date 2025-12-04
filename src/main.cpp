@@ -68,7 +68,7 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
 
 // Main function
 int main(int argc, char* argv[]) {
-    cout << "PoolPlay!" << endl;
+    cout << "PoolPlay!\n" << endl;
     cout << "Parsing arguments..." << endl;
     Matrix peoplePercents, bettingOdds;
     variables_map vm;
@@ -79,9 +79,15 @@ int main(int argc, char* argv[]) {
     if (vm["web"].as<bool>()){
         cout << "Making web request..." << endl;
         WebFetcher wf(vm["game"].as<int>());
-        wf.parseJSON(peoplePercents, bettingOdds, vm["omg"].as<int>());
+        vector<string> games(peoplePercents.getRows());
+        wf.parseJSON(peoplePercents, bettingOdds, games, vm["omg"].as<int>());
+        cout << "\nGames:" << endl;;
+        for (string g: games) {
+            cout << g << endl;
+        }
+        cout << endl;
         pot = wf.getPot();
-        cout << "The pot today is " << pot << "kr!" << endl;
+        cout << fixed << std::setprecision(0) << "The pot currently is " << pot << " kr!\n" << endl;
     } else {
         cout << "Parsing file..." << endl;
         FileReader fr(INPUT_PATH);
@@ -107,9 +113,10 @@ int main(int argc, char* argv[]) {
     else
         fw.writeToFile(per.getRows(), distributions, vm["header"].as<string>(), vm["print"].as<bool>());
 
-    cout << "Distributions of signs:" << endl;
+    cout << "\nDistributions of signs:" << endl;
     distributions.normalize(PERCENTS);
     distributions.print();
+    cout << endl;
 
     return 0;
 }

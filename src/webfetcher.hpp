@@ -26,11 +26,12 @@ class WebFetcher {
         nlohmann::json dataObject;
         string extractJsonObject(const std::string& text, size_t startPos);
         nlohmann::json extractComponentRegistry(const std::string& html);
-        pair<string, string> getEventTypeStatisticId(vector<string> &etsi, int drawNumber);
+        void getGames(vector<string> &games, nlohmann::json &jsonGames);
+        pair<string, string> getEventTypeStatisticId(vector<string> &etsi, vector<string> &games, int drawNumber);
     public:
         double getPot();
         WebFetcher(int gameName);
-        void parseJSON(Matrix& peoplePercents, Matrix& bettingOdds, int drawNumber);
+        void parseJSON(Matrix& peoplePercents, Matrix& bettingOdds, vector<string> &games, int drawNumber);
 };
 
 #endif

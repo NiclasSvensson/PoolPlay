@@ -32,18 +32,7 @@ void Permutations::getPermutations(
         }
     } else {
         for (int c = 0; c < row.getCols(); ++c) {
-            //if (rowIndex == 0 && c != 2) continue;
-            //if (rowIndex == 0 && c != 2) continue;
-            //if (rowIndex == 1 && c != 2) continue;
-            //if (rowIndex == 0 && c == 0) continue;
-            //if (rowIndex == 12 && c != 2) continue;
-            //if (rowIndex == 11 && c == 0) continue;
-            //if (rowIndex == 10 && c != 0) continue;
-            //if (rowIndex == 5 && c != 2) continue;
-            //if (rowIndex == 12 && c == 0) continue;
-            //if (rowIndex == 2 && c != 0) continue;
-            //if (rowIndex == 4 && c != 0) continue;
-            //if (rowIndex == 1 && c == 2) continue;
+            //if (rowIndex == 0 && c == 2) continue;
             row.set(c, rowIndex, 1.0);
             getPermutations(row, rowIndex + 1, lpq, str + "," + SIGNS[c]);
             row.set(c, rowIndex, 0.0);
@@ -60,6 +49,7 @@ void Permutations::getPermutationsConcurrent(
     if (rowIndex < parallelLevel) {
         vector<thread> threads;
         for (int c = 0; c < row.getCols(); ++c) {
+            //if (rowIndex == 0 && c == 2) continue;
             row.set(c, rowIndex, 1.0);
             threads.emplace_back([this, row, rowIndex, str, c]() { this->getPermutationsConcurrent(row, rowIndex + 1, str + "," + SIGNS[c]); });
             row.set(c, rowIndex, 0.0);
