@@ -48,15 +48,15 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
         return true;
     }
     if (vm["web"].as<bool>()) {
-        if (vm["game"].as<int>() == 2 && vm["omg"].as<int>() == -1) {
-            cout << "You must set an 'omg' when selecting topptipset." << endl;
+        if (vm["game"].as<int>() >= 2 && vm["omg"].as<int>() == -1) {
+            cout << "You must set an 'omg' when selecting topptipset or powerplay." << endl;
             return true;
         }
         if (vm["game"].as<int>() < 0 || vm["game"].as<int>() >= GAME_NAMES.size()) {
             cout << "The game setting is invalid." << endl;
             return true;
         }
-        if (vm["omg"].as<int>() != -1 && vm["game"].as<int>() != 2) {
+        if (vm["omg"].as<int>() != -1 && vm["game"].as<int>() < 2) {
             cout << "Do not set 'omg' when not selecting topptipset." << endl;
             return true;
         }

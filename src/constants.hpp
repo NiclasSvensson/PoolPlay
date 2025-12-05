@@ -15,7 +15,7 @@ const string REGEX_ODDS = R"(\d+,\d+)";
 
 const string SIGNS = "1X2";
 
-const vector<string> GAME_NAMES = {"stryktipset", "europatipset", "topptipset"};
+const vector<string> GAME_NAMES = {"stryktipset", "europatipset", "topptipset", "powerplay"};
 
 enum InputType {
   PERCENTS,
