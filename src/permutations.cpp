@@ -5,11 +5,12 @@ Permutations::Permutations(
         int budget,
         int parallelLevel,
         double rowsPlayed,
-        double cap,
+        double floor,
+        double ceil,
         Matrix peoplePercents,
         Matrix bettingOdds,
         CustomComparator cc
-) : budget(budget), parallelLevel(parallelLevel), rowsPlayed(rowsPlayed), cap(cap), peoplePercents(peoplePercents), bettingOdds(bettingOdds), cc(cc) {
+) : budget(budget), parallelLevel(parallelLevel), rowsPlayed(rowsPlayed), floor(floor), ceil(ceil), peoplePercents(peoplePercents), bettingOdds(bettingOdds), cc(cc) {
     percentage = peoplePercents.getRows() == 13 ? 0.4 : 0.7;
     gpq = priority_queue<RowProperties, vector<RowProperties>, CustomComparator>(cc);
 }
@@ -25,7 +26,8 @@ void Permutations::getPermutations(
         double probOdds = row.calculateProbability(bettingOdds);
         double probPeople = row.calculateProbability(peoplePercents);
         RowProperties rp = {str, probOdds, min(percentage / probPeople, percentage*rowsPlayed), percentage / probPeople * probOdds, rowsPlayed*probPeople};
-        if (rp.payout < cap) return;
+        if (rp.payout <= floor) return;
+        if (rp.payout >= ceil) return;
         lpq.push(rp);
         if (lpq.size() > budget) {
             lpq.pop();

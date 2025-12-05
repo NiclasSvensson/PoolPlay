@@ -26,15 +26,16 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
     
     options_description desc("Options");
     desc.add_options()
-        ("help,h", "Produce help message")
+        ("help,h", "Produce help message\n")
         ("header,H", value<string>()->default_value("Stryktipset"), "Example: Topptipset,Omg=3254,Insats=1\n")
         ("web,w", value<bool>()->default_value(false)->implicit_value(true), "Fetch data by web request\n")
-        ("parallel,p", value<bool>()->default_value(false)->implicit_value(true), "Thread the program\n")
+        ("quick,q", value<bool>()->default_value(false)->implicit_value(true), "Quick mode\n")
         ("print,P", value<bool>()->default_value(false)->implicit_value(true), "Print stats to stats.md\n")
         ("budget,b", value<int>()->default_value(100), "How many rows to generate\n")
-        ("jackpot,j", value<double>()->default_value(games < 10 ? 1500000 : 20000000), "Amount of rows played\n")
-        ("cap,c", value<double>()->default_value(0), "Least amount of money to win\n")
-        ("risk,r", value<double>()->default_value(0), "Set risk\n")
+        ("pot,p", value<double>()->default_value(games < 10 ? 1500000 : 20000000), "Amount of rows played\n")
+        ("floor,f", value<double>()->default_value(0), "Least amount of money to win\n")
+        ("ceil,c", value<double>()->default_value(10000000), "Most amount of money to win\n")
+        ("risk,r", value<double>()->default_value(0), "Set risk for 'Leinad Strategy', set between -1.0 (low) and 1.0 (high)\n")
         ("game,g", value<int>()->default_value(0), gamesArray)
         ("omg,o", value<int>()->default_value(-1), "If Topptipset, set 'omg'\n")
         ("mode,m", value<int>()->default_value(0), modesArray);
@@ -87,7 +88,7 @@ int main(int argc, char* argv[]) {
         }
         cout << endl;
         pot = wf.getPot();
-        cout << fixed << std::setprecision(0) << "The pot currently is " << pot << " kr!\n" << endl;
+        cout << fixed << std::setprecision(0) << "The pot is currently " << pot << " kr!\n" << endl;
     } else {
         cout << "Parsing file..." << endl;
         FileReader fr(INPUT_PATH);
@@ -102,8 +103,8 @@ int main(int argc, char* argv[]) {
     bettingOdds.normalize(DECIMAL);
 
     cout << "Generating permutations... " << flush;
-    Permutations per(vm["budget"].as<int>(), 3, vm["web"].as<bool>() ? pot : vm["jackpot"].as<double>(), vm["cap"].as<double>(), peoplePercents, bettingOdds, cc);
-    cout << per.findRows(vm["parallel"].as<bool>()) << " ms lapsed" << endl;
+    Permutations per(vm["budget"].as<int>(), 3, vm["web"].as<bool>() ? pot : vm["pot"].as<double>(), vm["floor"].as<double>(), vm["ceil"].as<double>(), peoplePercents, bettingOdds, cc);
+    cout << per.findRows(vm["quick"].as<bool>()) << " ms lapsed" << endl;
 
     cout << "Writing to file..." << endl;
     FileWriter fw(peoplePercents.getRows());
