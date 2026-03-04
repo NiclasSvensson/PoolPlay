@@ -27,14 +27,16 @@ void FileWriter::printStats(vector<T>& vec, bool left) {
 }
 
 // Writes the result to file
-void FileWriter::writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, Matrix& distributions, string header, bool print) {
+double FileWriter::writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, Matrix& distributions, string header, bool print) {
     outputFile << header << endl;
     if (print) {
         printStats(tableHeader, true);
         statsFile << line << endl;
     }
+    double probabilityToWin = 0.0;
     while (!pq.empty()) {
         string row = pq.top().row;
+        probabilityToWin += pq.top().probability;
         outputFile << row << endl;
         if (print) {
             vector<variant<string, double>> stats = {pq.top().row, pq.top().probability, pq.top().payout, pq.top().expectedValue, pq.top().numberWinners};
@@ -55,4 +57,5 @@ void FileWriter::writeToFile(priority_queue<RowProperties, vector<RowProperties>
         }
         pq.pop();
     }
+    return probabilityToWin;
 }

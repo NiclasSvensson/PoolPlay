@@ -37,7 +37,7 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
         ("ceil,c", value<double>()->default_value(10000000), "Most amount of money to win\n")
         ("risk,r", value<double>()->default_value(0), "Set risk for 'Leinad Strategy', set between -1.0 (low) and 1.0 (high)\n")
         ("game,g", value<int>()->default_value(0), gamesArray)
-        ("omg,o", value<int>()->default_value(-1), "If Topptipset, set 'omg'\n")
+        ("omg,o", value<int>()->default_value(-1), "If '-g' > 1, set 'omg'\n")
         ("mode,m", value<int>()->default_value(0), modesArray);
 
     store(parse_command_line(argc, argv, desc), vm);
@@ -49,7 +49,7 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
     }
     if (vm["web"].as<bool>()) {
         if (vm["game"].as<int>() >= 2 && vm["omg"].as<int>() == -1) {
-            cout << "You must set an 'omg' when selecting topptipset or powerplay." << endl;
+            cout << "You must set an 'omg' when selecting '-g' > 1" << endl;
             return true;
         }
         if (vm["game"].as<int>() < 0 || vm["game"].as<int>() >= GAME_NAMES.size()) {
@@ -57,7 +57,7 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
             return true;
         }
         if (vm["omg"].as<int>() != -1 && vm["game"].as<int>() < 2) {
-            cout << "Do not set 'omg' when not selecting topptipset." << endl;
+            cout << "Do not set 'omg' when selecting -g' > 1" << endl;
             return true;
         }
     }
@@ -70,7 +70,7 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
 // Main function
 int main(int argc, char* argv[]) {
     cout << "PoolPlay!\n" << endl;
-    cout << "Parsing arguments..." << endl;
+    
     Matrix peoplePercents, bettingOdds;
     variables_map vm;
     CustomComparator cc;
@@ -82,7 +82,7 @@ int main(int argc, char* argv[]) {
         WebFetcher wf(vm["game"].as<int>());
         vector<string> games(peoplePercents.getRows());
         wf.parseJSON(peoplePercents, bettingOdds, games, vm["omg"].as<int>());
-        cout << "\nGames:" << endl;;
+        cout << "\nGames:" << endl;
         for (string g: games) {
             cout << g << endl;
         }
@@ -109,15 +109,16 @@ int main(int argc, char* argv[]) {
     cout << "Writing to file..." << endl;
     FileWriter fw(peoplePercents.getRows());
     Matrix distributions(peoplePercents.getRows(), peoplePercents.getCols());
+    double probabilityToWin;
     if (vm["web"].as<bool>())
-        fw.writeToFile(per.getRows(), distributions, vm["game"].as<int>() == 2 ? GAME_NAMES[vm["game"].as<int>()] + ",omg=" + to_string(vm["omg"].as<int>()) + ",insats=1" : GAME_NAMES[vm["game"].as<int>()], vm["print"].as<bool>());
+        probabilityToWin = fw.writeToFile(per.getRows(), distributions, vm["game"].as<int>() > 1 ? GAME_NAMES[vm["game"].as<int>()] + ",omg=" + to_string(vm["omg"].as<int>()) + ",insats=1" : GAME_NAMES[vm["game"].as<int>()], vm["print"].as<bool>());
     else
-        fw.writeToFile(per.getRows(), distributions, vm["header"].as<string>(), vm["print"].as<bool>());
+        probabilityToWin =fw.writeToFile(per.getRows(), distributions, vm["header"].as<string>(), vm["print"].as<bool>());
 
     cout << "\nDistributions of signs:" << endl;
     distributions.normalize(PERCENTS);
     distributions.print();
-    cout << endl;
+    cout << std::fixed << std::setprecision(6) << "\nPrabability to win: " << probabilityToWin << endl;
 
     return 0;
 }

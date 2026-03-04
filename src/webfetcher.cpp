@@ -138,12 +138,20 @@ void WebFetcher::parseJSON(Matrix& peoplePercents, Matrix& bettingOdds, vector<s
     vector<string> percents, odds;
     for (auto e : etsi) {
         for (auto& [key, p] : dataObject.at("EventTypeStatistic").at(e).at("distributions").at(keys.first).at(keys.second).at("current").at("value").items()) {
-            percents.push_back(p);
+            try {
+                percents.push_back(p);
+            } catch(const std::exception& e) {
+                percents.push_back("33");
+            }
         }
     }
     for (auto e : etsi) {
         for (auto& [key, p] : dataObject.at("EventTypeStatistic").at(e).at("odds").at("current").at("value").items()) {
-            odds.push_back(p);
+            try {
+                odds.push_back(p);
+            } catch(const std::exception& e) {
+                odds.push_back("2.0");
+            }
         }
     }
     peoplePercents.load(etsi.size(), 3, percents, INTEGER);

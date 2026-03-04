@@ -25,7 +25,7 @@ class FileWriter {
         FileWriter(int games);
         template <typename T>
         void printStats(vector<T>& vec, bool left=false);
-        void writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, Matrix& distributions, string header, bool print=false);
+        double writeToFile(priority_queue<RowProperties, vector<RowProperties>, CustomComparator> pq, Matrix& distributions, string header, bool print=false);
 };
 
 //#include "filewriter.tpp"
