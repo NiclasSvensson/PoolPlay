@@ -1,6 +1,13 @@
 // Static configuration shared across the app.
 
-export const API_URL = "http://localhost:3000/run";
+// The Node server (web/server) serves this page and its API on the same port,
+// so "/run" is enough. Live Server (port 5500) serves only the page, so there
+// the API is reached on port 3000 of the same host (works from a phone too).
+const LIVE_SERVER_PORT = "5500";
+const API_PORT = "3000";
+export const API_URL = location.port === LIVE_SERVER_PORT
+    ? `${location.protocol}//${location.hostname}:${API_PORT}/run`
+    : "/run";
 
 // Column signs on the coupon
 export const COL_VALUES = ['1', 'X', '2'];

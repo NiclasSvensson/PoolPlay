@@ -1,0 +1,8 @@
+# Keep the build context small: only what the Dockerfile copies is needed
+.git
+.vscode
+build/
+**/node_modules
+input/
+output/
+*.md

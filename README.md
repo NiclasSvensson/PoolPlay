@@ -11,7 +11,6 @@ sudo apt-get install g++
 sudo apt install cmake
 sudo apt install libboost-all-dev
 sudo apt-get install nlohmann-json3-dev
-sudo apt-get install libsfml-dev
 ```
 
 ## Compile
@@ -54,6 +53,17 @@ npm start
 ```
 
 Open <http://localhost:3000>. The server runs `build/app`, which writes `output.txt` and `stats.md` to the `output/` folder. To use a binary somewhere else, set `POOLPLAY_APP=/path/to/app` before `npm start`.
+
+## Docker
+
+The `Dockerfile` builds the C++ app and the web interface into one image, so nothing above needs to be installed except [Docker](https://docs.docker.com/engine/install/):
+
+```console
+docker build -t poolplay .
+docker run --rm -p 3000:3000 poolplay
+```
+
+Open <http://localhost:3000>. The server listens on the port in the `PORT` environment variable (default 3000).
 
 ## Input
 

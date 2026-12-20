@@ -1,6 +1,7 @@
 // Entry point: wires the UI modules together and talks to the backend.
 import { state, resetButtonState, currentGame } from './state.js';
 import { fetchAvailableGames, fetchGameInfo, runSimulation } from './api.js';
+import { API_URL } from './config.js';
 import { applyTheme } from './theme.js';
 import { populateGameSelect, populateStrategySelect, selectedGameIndex, readConfig, onGameChange } from './configForm.js';
 import { renderGrid, updateGrid } from './coupon.js';
@@ -79,7 +80,7 @@ async function init() {
     try {
         state.gamesMatrix = await fetchAvailableGames(state.buttonState);
     } catch (err) {
-        showError('Could not reach the server at localhost:3000. Is it running?', err);
+        showError(`Could not reach the server at ${API_URL}. Is it running?`, err);
         return;
     }
     populateGameSelect(state.gamesMatrix);
