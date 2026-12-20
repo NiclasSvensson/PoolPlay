@@ -126,7 +126,7 @@ pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, v
     for (auto& [key, value] : dataObject.at("BetEvents").items()) {
         if (drawNumber != -1) {
             for (int i = 0; i < ids.size(); ++i) {
-                if (value.at("matchId") == ids[i]) {
+                if (value.at("matchId") == ids[i] && value.at("eventNumber") == i + 1) {
                     etsi[i] = value.at("eventTypeStatisticId");
                     //cout << etsi[i] << endl;
                 }
