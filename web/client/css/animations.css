@@ -1,0 +1,62 @@
+/* ---------- LOADING + BUILD-UP ---------- */
+
+@property --angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+
+/* spinning gradient ring (::before) + soft glow behind the card (::after) */
+.container::before,
+.container::after {
+    content: "";
+    position: absolute;
+    border-radius: calc(var(--radius) + 2px);
+    background: conic-gradient(from var(--angle),
+        transparent 0deg, var(--from) 90deg, var(--to) 180deg, transparent 270deg);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+}
+
+.container::before {
+    inset: -2px;
+    padding: 2px;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+}
+
+.container::after {
+    inset: 0;
+    z-index: -1;
+    filter: blur(18px);
+}
+
+.container.loading::before,
+.container.loading::after {
+    animation: card-spin 1.6s linear infinite;
+}
+.container.loading::before { opacity: 1; }
+.container.loading::after  { opacity: 0.55; }
+
+.container > * { transition: opacity 0.3s, filter 0.3s; }
+.container.loading > * {
+    opacity: 0.35;
+    filter: blur(1px);
+}
+
+@keyframes card-spin {
+    to { --angle: 360deg; }
+}
+
+/* elements that pop in once data arrives */
+.reveal {
+    animation: reveal-up 0.5s cubic-bezier(.2, .9, .3, 1) both;
+}
+
+@keyframes reveal-up {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to   { opacity: 1; transform: none; }
+}

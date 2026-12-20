@@ -6,6 +6,9 @@
 using namespace std;
 
 const string INPUT_PATH = "../input/input.txt";
+// Relative to the repo's output/ folder, which is found from the executable's
+// location (build/app -> ../output), so it does not depend on the working dir.
+const string OUTPUT_DIR = "../output";
 const string OUTPUT_PATH = "output.txt";
 const string STATS_PATH = "stats.md";
 

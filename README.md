@@ -42,6 +42,19 @@ For instructions on how to configure the program, run the application according 
 ./app -h
 ```
 
+## Web interface
+
+The `web/` folder holds a browser frontend (`web/client`) and a small Node.js server (`web/server`) that runs the compiled `build/app` for it. Build the C++ app first (see above), then install Node.js and start the server:
+
+```console
+sudo apt install nodejs npm
+cd web/server
+npm install
+npm start
+```
+
+Open <http://localhost:3000>. The server runs `build/app`, which writes `output.txt` and `stats.md` to the `output/` folder. To use a binary somewhere else, set `POOLPLAY_APP=/path/to/app` before `npm start`.
+
 ## Input
 
 ### Web request
@@ -77,7 +90,7 @@ Odds
 
 ## Output
 
-The output is formatted according to below and written to the `output/output.txt` file. The file can be directly submitted at Svenska Spel's website.
+The output is formatted according to below and written to the `output/output.txt` file (with statistics in `output/stats.md` when `-P` is given), wherever the app is started from. The file can be directly submitted at Svenska Spel's website.
 
 ```console
 Topptipset,Omg=3254,Insats=1

@@ -1,9 +1,25 @@
 #include "filewriter.hpp"
 
+#include <filesystem>
+
+namespace fs = std::filesystem;
+
+// The repo's output/ folder, located relative to the running executable
+static fs::path outputDir() {
+    error_code ec;
+    fs::path exe = fs::read_symlink("/proc/self/exe", ec);
+    fs::path dir = ec ? fs::path(OUTPUT_DIR) : (exe.parent_path() / OUTPUT_DIR);
+    dir = dir.lexically_normal();
+    fs::create_directories(dir, ec);
+    return dir;
+}
+
 // Constructor
 FileWriter::FileWriter(int games): games(games) {
-    outputFile = ofstream(OUTPUT_PATH);
-    statsFile = ofstream(STATS_PATH);
+    const fs::path dir = outputDir();
+    outputFile = ofstream(dir / OUTPUT_PATH);
+    statsFile = ofstream(dir / STATS_PATH);
+    if (!outputFile) cerr << "Could not open " << (dir / OUTPUT_PATH) << " for writing" << endl;
     tableHeader = {"Row:", "Probability to win:", "Excpected pay:", "Excpected value:", "Number of winners:"};
     format = {games*2+1, 19, 14, 16, 18};
     precision = {0, 9, 0, 4, 0};

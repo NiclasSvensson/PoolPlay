@@ -1,0 +1,65 @@
+/* ---------- COUPON GRID ---------- */
+
+#button-grid {
+    display: grid;
+    grid-template-columns: auto repeat(3, var(--tile));
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.game-label {
+    text-align: right;
+    padding-right: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.grid-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    height: var(--tile);
+    padding: 6px;
+    color: var(--ink);
+    background: var(--track);
+    border: none;
+    border-radius: 14px;
+    transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
+}
+
+.grid-btn:hover { background: var(--track-hover); }
+.grid-btn:active { transform: scale(0.95); }
+
+.grid-btn .label {
+    font-size: 16px;
+    font-weight: 700;
+    color: inherit;
+}
+
+.grid-btn .odds {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.grid-btn .percent {
+    font-size: 10px;
+    color: var(--faint);
+}
+
+#button-grid button.active {
+    color: #fff;
+    background: var(--gradient);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--from) 30%, transparent);
+}
+
+#button-grid button.active .odds,
+#button-grid button.active .percent { color: rgba(255, 255, 255, 0.85); }
+
+#output { margin: 0; color: var(--muted); }
+#output.error { color: #e5484d; font-size: 14px; }
+

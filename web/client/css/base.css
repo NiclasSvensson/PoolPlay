@@ -1,0 +1,102 @@
+/* ---------- THEME ---------- */
+
+/* Registered as colors so theme switches fade smoothly */
+@property --from { syntax: "<color>"; inherits: true; initial-value: #7b61ff; }
+@property --to   { syntax: "<color>"; inherits: true; initial-value: #ff5ca8; }
+
+:root {
+    --from: #7b61ff;
+    --to: #ff5ca8;
+    transition: --from 0.6s ease, --to 0.6s ease;
+    --gradient: linear-gradient(135deg, var(--from), var(--to));
+    --ink: #14142b;
+    --muted: #8a8fa3;
+    --faint: #a9adc1;
+    --surface: #ffffff;
+    /* theme-tinted surfaces */
+    --track: color-mix(in srgb, var(--from) 9%, #f4f5f9);
+    --track-hover: color-mix(in srgb, var(--from) 15%, #f4f5f9);
+    --line: color-mix(in srgb, var(--from) 16%, #eef0f4);
+    --card-bg: linear-gradient(160deg,
+        color-mix(in srgb, var(--from) 7%, #fff) 0%,
+        #fff 45%,
+        color-mix(in srgb, var(--to) 8%, #fff) 100%);
+    /* page background: a stronger tint than the cards */
+    --bg: linear-gradient(135deg,
+        color-mix(in srgb, var(--from) 26%, #fff) 0%,
+        color-mix(in srgb, var(--from) 12%, #fff) 50%,
+        color-mix(in srgb, var(--to) 24%, #fff) 100%);
+    --radius: 20px;
+    --tile: 64px; /* coupon + distribution square size */
+}
+
+/* Per-game themes (set on <html data-theme="..."> by js/theme.js) */
+:root[data-theme="stryktipset"]  { --from: #2f6bff; --to: #00c6ff; }
+:root[data-theme="europatipset"] { --from: #0fa968; --to: #9be15d; }
+:root[data-theme="topptipset"]   { --from: #ff6a00; --to: #ffc93c; }
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    background: var(--bg) fixed;
+    color: var(--ink);
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+}
+
+.page {
+    display: flex;
+    justify-content: center;
+    align-items: stretch; /* equal-height cards in row mode */
+    gap: 24px;
+    padding: 28px 24px 48px;
+}
+
+/* 3 cards × 600px + 2 gaps × 24px + 2 × 24px padding = 1896px.
+   Narrower than that: stack all cards in one column. */
+@media (max-width: 1895px) {
+    .page {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+.container {
+    position: relative;
+    background: var(--card-bg);
+    padding: 24px;
+    width: 600px;
+    max-width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 30px rgba(20, 20, 43, 0.06);
+    /* height is set by js/layout.js so it can animate; content outside the
+       card is clipped while it grows, with room left for the loading glow */
+    overflow: clip;
+    overflow-clip-margin: 40px;
+}
+
+.container.animate-height {
+    transition: height 0.45s cubic-bezier(.2, .9, .3, 1);
+}
+
+.card-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+h1 {
+    align-self: flex-start;
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.container h1:not(:first-child) { margin-top: 16px; }
+

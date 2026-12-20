@@ -33,6 +33,14 @@
 
 # Build folder
 build/
+
+# Program output (output.txt is covered by *.txt)
 *.txt
+!CMakeLists.txt
+stats.md
+
+# Editor
 .vscode/
-output/stats.md
+
+# Web frontend (web/server) dependencies
+node_modules/

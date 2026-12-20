@@ -1,0 +1,107 @@
+/* ---------- INPUTS ---------- */
+
+#gameSelect,
+#strategySelect,
+input {
+    height: 44px;
+    width: 260px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--track);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+select {
+    appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8fa3' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 16px center !important;
+    padding-right: 40px !important;
+}
+
+#gameSelect:focus,
+#strategySelect:focus,
+input:focus {
+    background-color: var(--surface);
+    border-color: var(--from);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--from) 15%, transparent);
+}
+
+#strategyWrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#dynamicFields {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#dynamicFields input { width: 110px; }
+
+/* ---------- FIELD LABELS ---------- */
+
+.config-fields {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-items: start;
+    gap: 14px 16px;
+}
+
+.config-fields label,
+#dynamicFields label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* ---------- BUTTONS ---------- */
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+#btn,
+#save {
+    padding: 12px 32px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 999px;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+#btn {
+    color: #fff;
+    background: var(--gradient);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--from) 30%, transparent);
+}
+
+#save {
+    color: var(--ink);
+    background: var(--track);
+}
+
+#btn:hover,
+#save:hover { transform: translateY(-1px); }
+#btn:hover { box-shadow: 0 10px 26px color-mix(in srgb, var(--to) 35%, transparent); }
+#btn:active,
+#save:active { transform: translateY(0); opacity: 0.85; }
+
+#btn:disabled {
+    cursor: progress;
+    opacity: 0.7;
+    transform: none;
+}
+

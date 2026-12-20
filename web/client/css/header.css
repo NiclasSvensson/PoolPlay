@@ -1,0 +1,46 @@
+/* ---------- BRAND HEADER ---------- */
+
+.brand {
+    display: flex;
+    justify-content: center;
+    padding: 40px 24px 0;
+}
+
+.brand-logo {
+    width: min(460px, 90vw);
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--from) 30%, transparent));
+}
+
+/* gradient stops follow the active game theme */
+.brand-logo .stop-from { stop-color: var(--from); }
+.brand-logo .stop-to   { stop-color: var(--to); }
+
+.brand-word {
+    font-family: "Orbitron", "Eurostile", "Segoe UI", sans-serif;
+    font-weight: 800;
+    font-size: 60px;
+}
+
+.brand-tag {
+    font-family: "Orbitron", "Eurostile", "Segoe UI", sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    fill: var(--muted);
+}
+
+/* the odds line draws itself on load */
+.brand-line {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: brand-draw 1.2s 0.2s cubic-bezier(.2, .9, .3, 1) forwards;
+}
+
+@keyframes brand-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brand-line { animation: none; stroke-dashoffset: 0; }
+}
