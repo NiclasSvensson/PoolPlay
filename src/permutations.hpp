@@ -16,7 +16,7 @@ using namespace std;
 
 class Permutations{
     private:
-        const Matrix peoplePercents, bettingOdds;
+        const Matrix peoplePercents, bettingOdds, mask;
         mutex pqMutex;
         int budget, parallelLevel;
         double rowsPlayed, floor, ceil, percentage;
@@ -31,6 +31,7 @@ class Permutations{
             double ceil,
             Matrix peoplePercents,
             Matrix bettingOdds,
+            Matrix mask,
             CustomComparator cc
         );
         void getPermutations(

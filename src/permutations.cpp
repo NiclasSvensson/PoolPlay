@@ -9,8 +9,9 @@ Permutations::Permutations(
         double ceil,
         Matrix peoplePercents,
         Matrix bettingOdds,
+        Matrix mask,
         CustomComparator cc
-) : budget(budget), parallelLevel(parallelLevel), rowsPlayed(rowsPlayed), floor(floor), ceil(ceil), peoplePercents(peoplePercents), bettingOdds(bettingOdds), cc(cc) {
+) : budget(budget), parallelLevel(parallelLevel), rowsPlayed(rowsPlayed), floor(floor), ceil(ceil), peoplePercents(peoplePercents), bettingOdds(bettingOdds), mask(mask), cc(cc) {
     percentage = peoplePercents.getRows() == 13 ? 0.4 : 0.7;
     gpq = priority_queue<RowProperties, vector<RowProperties>, CustomComparator>(cc);
 }
@@ -34,7 +35,7 @@ void Permutations::getPermutations(
         }
     } else {
         for (int c = 0; c < row.getCols(); ++c) {
-            //if (rowIndex == 0 && c == 2) continue;
+            if (mask.get(c, rowIndex) == 0.0) continue;
             row.set(c, rowIndex, 1.0);
             getPermutations(row, rowIndex + 1, lpq, str + "," + SIGNS[c]);
             row.set(c, rowIndex, 0.0);
@@ -51,7 +52,7 @@ void Permutations::getPermutationsConcurrent(
     if (rowIndex < parallelLevel) {
         vector<thread> threads;
         for (int c = 0; c < row.getCols(); ++c) {
-            //if (rowIndex == 0 && c == 2) continue;
+            if (mask.get(c, rowIndex) == 0.0) continue;
             row.set(c, rowIndex, 1.0);
             threads.emplace_back([this, row, rowIndex, str, c]() { this->getPermutationsConcurrent(row, rowIndex + 1, str + "," + SIGNS[c]); });
             row.set(c, rowIndex, 0.0);
@@ -62,6 +63,7 @@ void Permutations::getPermutationsConcurrent(
     } else {
         priority_queue<RowProperties, vector<RowProperties>, CustomComparator> lpq(cc);
         for (int c = 0; c < row.getCols(); ++c) {
+            if (mask.get(c, rowIndex) == 0.0) continue;
             row.set(c, rowIndex, 1.0);
             getPermutations(row, rowIndex + 1, lpq, str + "," + SIGNS[c]);
             row.set(c, rowIndex, 0.0);

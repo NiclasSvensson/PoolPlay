@@ -6,8 +6,8 @@ Matrix::Matrix() : rows(0), cols(0) {
 }
 
 // Constructor
-Matrix::Matrix(int rows, int cols) : rows(rows), cols(cols) {
-    matrix = vector<double>(rows*cols, 0.0);
+Matrix::Matrix(int rows, int cols, double val) : rows(rows), cols(cols) {
+    matrix = vector<double>(rows*cols, val);
 }
 
 // Getter
@@ -42,6 +42,8 @@ void Matrix::load(int r, int c, vector<string>& data, InputType iT) {
         } else if (iT == INTEGER) {
             // do nothing
         } else if (iT == DECIMAL_POINT) {
+            // do nothing
+        } else if (iT == BOOLEAN) {
             // do nothing
         }
         matrix[i] = stod(data[i]);

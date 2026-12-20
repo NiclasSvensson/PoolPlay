@@ -56,8 +56,9 @@ nlohmann::json WebFetcher::extractComponentRegistry(const std::string& html) {
     const std::string key = "_svs.tipsen.data.preloadedState";
 
     size_t pos = html.find(key);
-    if (pos == std::string::npos)
+    if (pos == std::string::npos) {
         throw std::runtime_error("componentRegistry not found in HTML");
+    }
 
     // Move to first '=' after the key
     pos = html.find('=', pos);
@@ -90,7 +91,10 @@ pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, v
     vector<int> ids;
     
     bool omgFound = false;
+    //std::cerr<< dataObject.at("Draws").dump(2) << std::endl;
     for (auto& [key, value] : dataObject.at("Draws").at("entities").items()) {
+        //std::cout << value.dump(2) << std::endl;
+        //std::cerr << "here1" << std::endl;
         if (drawNumber == -1) {
             getGames(games, value);
             productId = value.at("productId");
@@ -104,6 +108,7 @@ pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, v
                 ids.push_back(v.at("matchId"));
             }
             getGames(games, value);
+            //cout << value.at("productId").dump(2) << endl;
             productId = value.at("productId");
             retDrawNumber = value.at("drawNumber");
             pot = stod(string(value.at("currentNetSale")));
@@ -123,6 +128,7 @@ pair<string, string> WebFetcher::getEventTypeStatisticId(vector<string> &etsi, v
             for (int i = 0; i < ids.size(); ++i) {
                 if (value.at("matchId") == ids[i]) {
                     etsi[i] = value.at("eventTypeStatisticId");
+                    //cout << etsi[i] << endl;
                 }
             }
         } else {
@@ -137,6 +143,7 @@ void WebFetcher::parseJSON(Matrix& peoplePercents, Matrix& bettingOdds, vector<s
     pair<string, string> keys = getEventTypeStatisticId(etsi, games, drawNumber);
     vector<string> percents, odds;
     for (auto e : etsi) {
+        //std::cout << dataObject.at("EventTypeStatistic").at(e).at("distributions").dump(2) << std::endl;
         for (auto& [key, p] : dataObject.at("EventTypeStatistic").at(e).at("distributions").at(keys.first).at(keys.second).at("current").at("value").items()) {
             try {
                 percents.push_back(p);
@@ -160,4 +167,17 @@ void WebFetcher::parseJSON(Matrix& peoplePercents, Matrix& bettingOdds, vector<s
 
 double WebFetcher::getPot(){
     return pot;
+}
+
+void WebFetcher::getAvailableGames(vector<string>& availableGames) {
+    if (gameNum < 2) {
+        if (!dataObject.at("Draws").at("entities").empty()) {
+            availableGames.push_back(GAME_NAMES[gameNum]);
+        }
+    } else {
+        for (auto& [key, value] : dataObject.at("Draws").at("entities").items()) {
+            string dn = to_string(value.at("drawNumber"));
+            availableGames.push_back(GAME_NAMES[gameNum] + ",omg=" + dn);
+        }
+    }
 }

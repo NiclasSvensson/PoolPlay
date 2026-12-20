@@ -17,7 +17,8 @@ class Matrix {
         int rows, cols;
     public:
         Matrix();
-        Matrix(int r, int c);
+        Matrix(int r, int c, double val = 0);
+        void readMatrix();
         double get(int x, int y) const;
         void set(int x, int y, double val);
         int getRows() const;

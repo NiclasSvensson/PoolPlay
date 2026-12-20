@@ -32,6 +32,7 @@ class WebFetcher {
         double getPot();
         WebFetcher(int gameName);
         void parseJSON(Matrix& peoplePercents, Matrix& bettingOdds, vector<string> &games, int drawNumber);
+        void getAvailableGames(vector<string>& availableGames);
 };
 
 #endif

@@ -6,8 +6,8 @@
 using namespace std;
 
 const string INPUT_PATH = "../input/input.txt";
-const string OUTPUT_PATH = "../output/output.txt";
-const string STATS_PATH = "../output/stats.md";
+const string OUTPUT_PATH = "output.txt";
+const string STATS_PATH = "stats.md";
 
 const string REGEX_GAMES = R"((.+?)\s-\s(.+))";
 const string REGEX_PERCENTS = R"(((\d+))%)";
@@ -15,13 +15,14 @@ const string REGEX_ODDS = R"(\d+,\d+)";
 
 const string SIGNS = "1X2";
 
-const vector<string> GAME_NAMES = {"stryktipset", "europatipset", "topptipset", "powerplay"};
+const vector<string> GAME_NAMES = {"stryktipset", "europatipset", "topptipset"};
 
 enum InputType {
   PERCENTS,
   DECIMAL,
   INTEGER,
-  DECIMAL_POINT
+  DECIMAL_POINT,
+  BOOLEAN
 };
 
 struct RowProperties {

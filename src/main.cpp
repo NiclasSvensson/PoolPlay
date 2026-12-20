@@ -1,4 +1,5 @@
 #include <iostream>
+#include <nlohmann/json.hpp>
 #include <boost/program_options.hpp>
 
 #include "constants.hpp"
@@ -7,6 +8,7 @@
 #include "matrix.hpp"
 #include "webfetcher.hpp"
 #include "permutations.hpp"
+#include "printer.hpp"
 
 using namespace std;
 using namespace boost::program_options;
@@ -38,7 +40,10 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
         ("risk,r", value<double>()->default_value(0), "Set risk for 'Leinad Strategy', set between -1.0 (low) and 1.0 (high)\n")
         ("game,g", value<int>()->default_value(0), gamesArray)
         ("omg,o", value<int>()->default_value(-1), "If '-g' > 1, set 'omg'\n")
-        ("mode,m", value<int>()->default_value(0), modesArray);
+        ("mode,m", value<int>()->default_value(0), modesArray)
+        ("mask,M", value<bool>()->default_value(false)->implicit_value(true), "Input a mask for the PoolPlay\n")
+        ("info,i", value<bool>()->default_value(false)->implicit_value(true), "Get info about PoolPlay\n")
+        ("avail,a", value<bool>()->default_value(false)->implicit_value(true), "Get available games\n");
 
     store(parse_command_line(argc, argv, desc), vm);
     notify(vm);
@@ -67,58 +72,91 @@ bool argParser(int argc, char* argv[], variables_map& vm, CustomComparator& cc, 
     return false;
 }
 
+vector<string> readVector() {
+    nlohmann::json jsonObject;
+    cin >> jsonObject;
+    vector<string> vec; vec.reserve(jsonObject.size()*jsonObject[0].size());
+    for (auto row: jsonObject) {
+        for (auto i: row) {
+            vec.push_back(i ? "0" : "1");
+        }
+    }
+    return vec;
+}
+
 // Main function
 int main(int argc, char* argv[]) {
-    cout << "PoolPlay!\n" << endl;
-    
     Matrix peoplePercents, bettingOdds;
     variables_map vm;
     CustomComparator cc;
+
     if (argParser(argc, argv, vm, cc, peoplePercents.getRows())) return 0;
+
+    Matrix mask(13, 3, 1);
+    if (vm["mask"].as<bool>()){
+        vector<string> maskVec = readVector();
+        //cout << maskVec.size() << endl;
+        mask.load(maskVec.size()/3, 3, maskVec, BOOLEAN);
+    }
+
+    Printer printer(vm["mask"].as<bool>(), vm["info"].as<bool>());
+
+    if (vm["avail"].as<bool>()) {
+        vector<string> availableGames;
+        for (int i = 0; i < GAME_NAMES.size(); ++i) {
+            WebFetcher wf(i);
+            wf.getAvailableGames(availableGames);
+        }
+        printer.print(availableGames);
+        return 0;
+    }
+
+    printer.print("PoolPlay!\n");
 
     double pot;
     if (vm["web"].as<bool>()){
-        cout << "Making web request..." << endl;
+        printer.print("Making web request...\n");
         WebFetcher wf(vm["game"].as<int>());
         vector<string> games(peoplePercents.getRows());
         wf.parseJSON(peoplePercents, bettingOdds, games, vm["omg"].as<int>());
-        cout << "\nGames:" << endl;
-        for (string g: games) {
-            cout << g << endl;
-        }
-        cout << endl;
+        printer.print("Games:");
+        printer.print(games);
+        printer.print(peoplePercents);
+        printer.print(bettingOdds);
         pot = wf.getPot();
-        cout << fixed << std::setprecision(0) << "The pot is currently " << pot << " kr!\n" << endl;
+        printer.print("\nPot: ", pot, 0);
     } else {
-        cout << "Parsing file..." << endl;
+        printer.print("\nParsing file...\n");
         FileReader fr(INPUT_PATH);
         fr.parseFile(peoplePercents, bettingOdds);
     }
-    //peoplePercents.print();
-    //cout << endl;
-    //bettingOdds.print();
 
-    cout << "Normalizing to probabilities..." << endl;
+    if (vm["info"].as<bool>()) {
+        return 0;
+    }
+
+    printer.print("Normalizing to probabilities...");
     peoplePercents.normalize(PERCENTS);
     bettingOdds.normalize(DECIMAL);
 
-    cout << "Generating permutations... " << flush;
-    Permutations per(vm["budget"].as<int>(), 3, vm["web"].as<bool>() ? pot : vm["pot"].as<double>(), vm["floor"].as<double>(), vm["ceil"].as<double>(), peoplePercents, bettingOdds, cc);
-    cout << per.findRows(vm["quick"].as<bool>()) << " ms lapsed" << endl;
+    printer.print("Generating permutations... ");
+    Permutations per(vm["budget"].as<int>(), 3, vm["web"].as<bool>() ? pot : vm["pot"].as<double>(), vm["floor"].as<double>(), vm["ceil"].as<double>(), peoplePercents, bettingOdds, mask, cc);
+    int timeLapsed = per.findRows(vm["quick"].as<bool>());
+    printer.print("Time lapsed: ", timeLapsed);
 
-    cout << "Writing to file..." << endl;
+    printer.print("Writing to file...");
     FileWriter fw(peoplePercents.getRows());
     Matrix distributions(peoplePercents.getRows(), peoplePercents.getCols());
     double probabilityToWin;
     if (vm["web"].as<bool>())
-        probabilityToWin = fw.writeToFile(per.getRows(), distributions, vm["game"].as<int>() > 1 ? GAME_NAMES[vm["game"].as<int>()] + ",omg=" + to_string(vm["omg"].as<int>()) + ",insats=1" : GAME_NAMES[vm["game"].as<int>()], vm["print"].as<bool>());
+        probabilityToWin = fw.writeToFile(per.getRows(), distributions, vm["game"].as<int>() > 1 ? GAME_NAMES[vm["game"].as<int>()] + ",omg=" + to_string(vm["omg"].as<int>()) + ",insats=1" : GAME_NAMES[vm["game"].as<int>()], vm["print"].as<bool>(), vm["mask"].as<bool>());
     else
-        probabilityToWin =fw.writeToFile(per.getRows(), distributions, vm["header"].as<string>(), vm["print"].as<bool>());
+        probabilityToWin =fw.writeToFile(per.getRows(), distributions, vm["header"].as<string>(), vm["print"].as<bool>(), vm["mask"].as<bool>());
 
-    cout << "\nDistributions of signs:" << endl;
+    printer.print("\nDistributions of signs:");
     distributions.normalize(PERCENTS);
-    distributions.print();
-    cout << std::fixed << std::setprecision(6) << "\nPrabability to win: " << probabilityToWin << endl;
+    printer.print(distributions);
+    printer.print("\nPrabability to win: ", probabilityToWin, 6);
 
     return 0;
 }
