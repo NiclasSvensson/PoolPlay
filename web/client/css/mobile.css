@@ -1,0 +1,48 @@
+/* ---------- PHONES ---------- */
+/* Thinner page margins and card padding, and let the card contents
+   stretch to the card width instead of using fixed sizes. */
+@media (max-width: 640px) {
+    .brand { padding: 20px 12px 0; }
+
+    .page {
+        gap: 12px;
+        padding: 16px 8px 32px;
+    }
+
+    .container {
+        width: 100%;
+        padding: 18px 14px;
+    }
+
+    /* labels in a narrow column, inputs fill the rest */
+    .config-fields {
+        width: 100%;
+        grid-template-columns: auto minmax(0, 1fr);
+        justify-items: stretch;
+        gap: 10px 12px;
+    }
+
+    .config-fields label { text-align: left; }
+
+    #gameSelect,
+    #strategySelect,
+    .config-fields > input { width: 100%; }
+
+    #strategyWrapper {
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    #strategySelect { flex: 1 1 100%; }
+
+    #dynamicFields input { width: 90px; }
+
+    /* coupon + distribution tiles share the card width */
+    #button-grid,
+    #distributionTable {
+        width: 100%;
+        grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    }
+
+    .game-label { padding-right: 6px; }
+}
